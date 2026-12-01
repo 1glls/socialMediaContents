@@ -1,0 +1,228 @@
+<!doctype html>
+<!--
+  Gabarit d'opening « lumière dorée » (10 s, 1920×1080), dérivé de opening_lumiere.
+  Fond : clip vidéo de rayons dorés et particules sur bleu nuit (data/openings/Golden_light_rays_on_navy_*.mp4).
+  Médias, toujours aux mêmes chemins, préparés en amont :
+      assets/section/fond.mp4      (10 s, muet, 1920×1080)
+      assets/section/musique.m4a   (10 s : son d'origine du clip OU extrait de chant, volume harmonisé, fondu de fin)
+      assets/section/logo.png      (logo détouré, recadré ; affiché par défaut, avec_logo=false pour le masquer)
+  Déroulé : 0–0,9 s éclat · 0,5–4 s accroche mot par mot · 4,1–7,3 s verset ·
+            7,4–10 s surtitre + titre (+ logo), sous les rayons du clip · 9,5–10 s montée au blanc.
+-->
+<html
+  lang="fr"
+  data-resolution="landscape"
+  data-composition-variables='[
+    {"id":"accroche","type":"string","label":"Accroche (6 mots max)","default":"Dieu t&apos;appelle par ton nom"},
+    {"id":"mot_fort","type":"string","label":"Mot mis en valeur","default":"appelle"},
+    {"id":"verset","type":"string","label":"Verset (8 mots max)","default":"Ceux qu&apos;il a prédestinés, il les a aussi appelés"},
+    {"id":"verset_ref","type":"string","label":"Référence","default":"Romains 8:30"},
+    {"id":"titre","type":"string","label":"Titre du chapitre","default":"Les appels de Dieu dans Romains"},
+    {"id":"surtitre","type":"string","label":"Événement · orateur","default":"CPJ 2026"},
+    {"id":"avec_logo","type":"boolean","label":"Afficher le logo","default":true},
+    {"id":"accent","type":"color","label":"Couleur d&apos;accent","default":"#F2C46D"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="assets/vendor/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Cinzel"; src: url("assets/fonts/Cinzel.ttf"); font-weight: 400 900; }
+      @font-face { font-family: "Montserrat"; src: url("assets/fonts/Montserrat.ttf"); font-weight: 100 900; }
+      :root { --ink: #ffffff; --night: #040814; --accent: #f2c46d; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--night); }
+      #root { position: relative; width: 100%; height: 100%; font-family: "Montserrat", sans-serif; }
+
+      /* --- fond vidéo (léger zoom lent sur l'enveloppe) --- */
+      #fond { position: absolute; inset: 0; overflow: hidden; z-index: 1; }
+      #fond-kb { position: absolute; inset: 0; will-change: transform; }
+      #fond video { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; }
+
+      /* --- lumière --- */
+      #voile {
+        position: absolute; inset: 0; z-index: 5;
+        background: radial-gradient(ellipse 70% 55% at 50% 52%, rgba(2,6,20,0.42) 0%, rgba(2,6,20,0.18) 60%, rgba(2,6,20,0.45) 100%);
+      }
+      #halo {
+        position: absolute; left: 50%; top: -14%; width: 1500px; height: 900px; margin-left: -750px; z-index: 7;
+        background: radial-gradient(ellipse at 50% 30%, rgba(255,232,180,0.40) 0%, rgba(255,210,130,0.12) 38%, transparent 70%);
+        mix-blend-mode: screen;
+      }
+      #poussieres { position: absolute; inset: 0; z-index: 8; mix-blend-mode: screen; }
+      #poussieres i {
+        position: absolute; border-radius: 50%;
+        background: radial-gradient(circle, rgba(255,240,205,0.95) 0%, rgba(255,220,150,0.0) 70%);
+      }
+      #eclat {
+        position: absolute; left: 50%; top: 50%; width: 600px; height: 600px; margin: -300px 0 0 -300px;
+        border-radius: 50%;
+        background: radial-gradient(circle, #fff 0%, rgba(255,240,200,0.85) 30%, rgba(255,220,150,0) 70%);
+      }
+      #blanc { position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, #fff 0%, #fff6e2 60%, #ffe7b8 100%); }
+
+      /* --- textes (zone titre sûre : 80 %) --- */
+      .bloc { z-index: 20; }
+      .bloc .centre {
+        position: absolute; left: 10%; right: 10%; top: 10%; bottom: 10%;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+      }
+      #accroche-texte {
+        font-weight: 900; font-size: 104px; line-height: 1.04; letter-spacing: -0.02em;
+        text-transform: uppercase; color: var(--ink); text-wrap: balance;
+        text-shadow: 0 4px 18px rgba(0,0,0,0.75), 0 0 60px rgba(0,0,0,0.5);
+      }
+      #accroche-texte .mot { display: inline-block; margin: 0 0.16em; }
+      #accroche-texte .fort { color: var(--accent); text-shadow: 0 4px 18px rgba(0,0,0,0.75), 0 0 40px rgba(242,196,109,0.45); }
+      #verset-texte {
+        font-family: "Cinzel", serif; font-weight: 600; font-size: 62px; line-height: 1.25; color: var(--ink);
+        max-width: 1380px; text-wrap: balance; text-shadow: 0 3px 16px rgba(0,0,0,0.85), 0 0 50px rgba(0,0,0,0.55);
+      }
+      #verset-texte .mot { display: inline-block; margin: 0 0.13em; }
+      #verset-trait { width: 220px; height: 3px; background: var(--accent); margin: 34px auto 22px; transform-origin: 50% 50%; }
+      #verset-ref { font-weight: 700; font-size: 30px; letter-spacing: 0.32em; text-transform: uppercase; color: var(--accent);
+        text-shadow: 0 2px 12px rgba(0,0,0,0.8); }
+      #titre-logo { height: 250px; margin-bottom: 24px; object-fit: contain;
+        filter: drop-shadow(0 0 1.5px rgba(255,255,255,0.95)) drop-shadow(0 0 2px rgba(255,255,255,0.7)) drop-shadow(0 0 30px rgba(255,226,160,0.6)); }
+      #titre-surtitre {
+        font-weight: 700; font-size: 30px; letter-spacing: 0.34em; text-transform: uppercase; color: var(--accent);
+        margin-bottom: 22px; text-shadow: 0 2px 12px rgba(0,0,0,0.8);
+      }
+      #titre-texte {
+        font-weight: 800; font-size: 82px; line-height: 1.08; letter-spacing: -0.01em; color: var(--ink);
+        max-width: 1400px; text-wrap: balance; text-shadow: 0 4px 18px rgba(0,0,0,0.85), 0 0 50px rgba(0,0,0,0.55);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="10" data-fps="30" data-width="1920" data-height="1080">
+
+      <!-- fond : rayons dorés -->
+      <div id="fond">
+        <div id="fond-kb">
+          <video id="fond-media" class="clip" src="assets/section/fond.mp4" data-start="0" data-duration="10" muted playsinline data-track-index="0"></video>
+        </div>
+      </div>
+
+      <!-- lumière -->
+      <div id="voile" class="clip" data-start="0" data-duration="10" data-track-index="1"></div>
+      <div id="halo" class="clip" data-start="0" data-duration="10" data-track-index="2"></div>
+      <div id="poussieres" class="clip" data-start="0" data-duration="10" data-track-index="3"></div>
+
+      <!-- textes -->
+      <div id="accroche" class="clip bloc" data-start="0.5" data-duration="3.5" data-track-index="4">
+        <div class="centre"><div id="accroche-texte"></div></div>
+      </div>
+      <div id="verset" class="clip bloc" data-start="4.1" data-duration="3.2" data-track-index="5">
+        <div class="centre">
+          <div id="verset-texte"></div>
+          <div id="verset-trait"></div>
+          <div id="verset-ref" data-var-text="verset_ref">Romains 8:30</div>
+        </div>
+      </div>
+      <div id="titre" class="clip bloc" data-start="7.4" data-duration="2.6" data-track-index="6">
+        <div class="centre">
+          <img id="titre-logo" src="assets/section/logo.png" alt="" />
+          <div id="titre-surtitre" data-var-text="surtitre">CPJ 2026</div>
+          <div id="titre-texte" data-var-text="titre">Les appels de Dieu dans Romains</div>
+        </div>
+      </div>
+
+      <!-- éclat d'ouverture et montée au blanc -->
+      <div id="eclat-clip" class="clip" data-start="0" data-duration="0.9" data-track-index="7" style="position:absolute;inset:0;z-index:30">
+        <div id="eclat"></div>
+      </div>
+      <div id="blanc-clip" class="clip" data-start="9.5" data-duration="0.5" data-track-index="8" style="position:absolute;inset:0;z-index:40">
+        <div id="blanc"></div>
+      </div>
+
+      <audio id="musique" class="clip" src="assets/section/musique.m4a" data-start="0" data-duration="10" data-volume="1" data-track-index="9"></audio>
+    </div>
+
+    <script>
+      (function () {
+        const v = (window.__hyperframes && window.__hyperframes.getVariables) ? window.__hyperframes.getVariables() : {};
+        document.documentElement.style.setProperty("--accent", v.accent || "#F2C46D");
+
+        // --- mots de l'accroche et du verset (le mot fort prend la couleur d'accent) ---
+        const norm = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9']/g, "");
+        function decouper(el, texte, fort) {
+          const f = norm(fort);
+          (texte || "").split(/\s+/).filter(Boolean).forEach((m) => {
+            const s = document.createElement("span");
+            s.className = "mot" + (f && norm(m).includes(f) ? " fort" : "");
+            s.textContent = m;
+            el.appendChild(s);
+          });
+          return el.querySelectorAll(".mot");
+        }
+        const motsAccroche = decouper(document.getElementById("accroche-texte"), v.accroche || "Dieu t'appelle par ton nom", v.mot_fort || "appelle");
+        const motsVerset = decouper(document.getElementById("verset-texte"), v.verset || "Ceux qu'il a prédestinés, il les a aussi appelés", "");
+        if (v.avec_logo === false) document.getElementById("titre-logo").style.display = "none";
+
+        // --- poussières de lumière au premier plan (graine fixe : rendu identique) ---
+        let graine = 11;
+        const alea = () => { graine = (graine * 1664525 + 1013904223) % 4294967296; return graine / 4294967296; };
+        const poussieres = document.getElementById("poussieres");
+        const grains = [];
+        for (let i = 0; i < 28; i++) {
+          const g = document.createElement("i");
+          const t = 6 + alea() * 16;
+          g.style.width = g.style.height = t + "px";
+          g.style.left = (alea() * 100) + "%";
+          g.style.top = (alea() * 100) + "%";
+          g.style.opacity = 0.2 + alea() * 0.5;
+          poussieres.appendChild(g);
+          grains.push({ el: g, dy: -(50 + alea() * 140), dx: (alea() - 0.5) * 80 });
+        }
+
+        const tl = gsap.timeline({ paused: true });
+
+        // fond : léger zoom avant continu, profondeur
+        tl.fromTo("#fond-kb", { scale: 1.0 }, { scale: 1.07, duration: 10, ease: "none" }, 0);
+
+        // halo : naît avec l'éclat, respire, puis s'intensifie sous le titre
+        tl.fromTo("#halo", { opacity: 0, scale: 0.8 }, { opacity: 1, scale: 1, duration: 1.2, ease: "power2.out" }, 0.1);
+        tl.fromTo("#halo", { opacity: 1 }, { opacity: 0.5, duration: 2.0, ease: "power2.inOut", immediateRender: false }, 3.6);
+        tl.fromTo("#halo", { opacity: 0.5 }, { opacity: 1, duration: 1.8, ease: "power2.inOut", immediateRender: false }, 7.2);
+        grains.forEach((p) => tl.fromTo(p.el, { x: 0, y: 0 }, { x: p.dx, y: p.dy, duration: 10, ease: "none" }, 0));
+
+        // voile : s'allège quand les rayons du clip arrivent sur le titre
+        tl.fromTo("#voile", { opacity: 1 }, { opacity: 0.8, duration: 2, ease: "power1.inOut" }, 7.2);
+
+        // éclat d'ouverture
+        tl.fromTo("#eclat", { scale: 0.1 }, { scale: 4.2, duration: 0.85, ease: "power3.out" }, 0);
+        tl.fromTo("#eclat", { opacity: 1 }, { opacity: 0, duration: 0.85, ease: "power1.in" }, 0);
+
+        // accroche : mot par mot, flou → net, puis sortie floue
+        tl.fromTo(motsAccroche, { opacity: 0, filter: "blur(10px)", y: 18 },
+          { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.3, stagger: 0.14, ease: "power3.out" }, 0.55);
+        tl.fromTo("#accroche-texte", { opacity: 1, filter: "blur(0px)", scale: 1 },
+          { opacity: 0, filter: "blur(10px)", scale: 1.04, duration: 0.25, ease: "power3.in", immediateRender: false }, 3.72);
+
+        // verset : trait doré, mots qui s'éclaircissent, référence
+        tl.fromTo("#verset-trait", { scaleX: 0 }, { scaleX: 1, duration: 0.6, ease: "expo.out" }, 4.15);
+        tl.fromTo(motsVerset, { opacity: 0, color: "#c9b48a", filter: "blur(6px)" },
+          { opacity: 1, color: "#ffffff", filter: "blur(0px)", duration: 0.25, stagger: 0.08, ease: "power2.out" }, 4.2);
+        tl.fromTo("#verset-ref", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6, ease: "expo.out" }, 4.85);
+        tl.fromTo(["#verset-texte", "#verset-trait", "#verset-ref"], { opacity: 1, filter: "blur(0px)" },
+          { opacity: 0, filter: "blur(8px)", duration: 0.2, ease: "power3.in", immediateRender: false }, 7.08);
+
+        // titre du chapitre, sous les rayons qui tombent
+        tl.fromTo("#titre-logo", { opacity: 0, scale: 0.7, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: 0.7, ease: "back.out(1.4)" }, 7.4);
+        tl.fromTo("#titre-surtitre", { opacity: 0, scaleX: 1.35, scaleY: 1.1 },
+          { opacity: 1, scaleX: 1, scaleY: 1, duration: 0.8, ease: "expo.out" }, 7.45);
+        tl.fromTo("#titre-texte", { opacity: 0, filter: "blur(10px)", y: 16 }, { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.45, ease: "power3.out" }, 7.6);
+        tl.fromTo("#titre .centre", { scale: 1 }, { scale: 1.03, duration: 2.1, ease: "none" }, 7.45);
+
+        // montée au blanc (raccord : l'enseignement repart du blanc)
+        tl.fromTo("#blanc", { opacity: 0 }, { opacity: 1, duration: 0.45, ease: "power2.in" }, 9.52);
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+        tl.seek(0);
+      })();
+    </script>
+  </body>
+</html>

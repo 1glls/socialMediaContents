@@ -1,0 +1,95 @@
+<!doctype html>
+<!--
+  Intro de marque courte (4 s, 1920×1080), placée APRÈS l'extrait fort de l'orateur qui ouvre la vidéo.
+  Même univers que opening_lumiere_doree : rayons dorés, éclat, logo, surtitre (série · partie), titre, montée au blanc.
+  Médias préparés en amont :
+      assets/section/fond.mp4      (clip de rayons dorés, muet)
+      assets/section/musique.m4a   (4 s du chant d'ouverture, sur le refrain, fondu de fin)
+      assets/section/logo.png      (logo détouré ; avec_logo=false pour le masquer)
+  Déroulé : 0–0,6 s éclat · 0,15 s logo · 0,3 s surtitre · 0,45 s titre · 3,5–4 s montée au blanc.
+-->
+<html
+  lang="fr"
+  data-resolution="landscape"
+  data-composition-variables='[
+    {"id":"titre","type":"string","label":"Titre du chapitre","default":"Les appels de Dieu dans Romains"},
+    {"id":"surtitre","type":"string","label":"Série · partie","default":"Saisons spirituelles · Partie 2"},
+    {"id":"avec_logo","type":"boolean","label":"Afficher le logo","default":true},
+    {"id":"accent","type":"color","label":"Couleur d&apos;accent","default":"#F2C46D"}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="assets/vendor/gsap.min.js"></script>
+    <style>
+      @font-face { font-family: "Montserrat"; src: url("assets/fonts/Montserrat.ttf"); font-weight: 100 900; }
+      :root { --ink: #ffffff; --night: #040814; --accent: #f2c46d; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--night); }
+      #root { position: relative; width: 100%; height: 100%; font-family: "Montserrat", sans-serif; }
+      #fond { position: absolute; inset: 0; overflow: hidden; z-index: 1; }
+      #fond-kb { position: absolute; inset: 0; will-change: transform; }
+      #fond video { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; }
+      #voile { position: absolute; inset: 0; z-index: 5;
+        background: radial-gradient(ellipse 70% 55% at 50% 52%, rgba(2,6,20,0.45) 0%, rgba(2,6,20,0.2) 60%, rgba(2,6,20,0.5) 100%); }
+      #eclat { position: absolute; left: 50%; top: 50%; width: 600px; height: 600px; margin: -300px 0 0 -300px; border-radius: 50%;
+        background: radial-gradient(circle, #fff 0%, rgba(255,240,200,0.85) 30%, rgba(255,220,150,0) 70%); }
+      #blanc { position: absolute; inset: 0; background: radial-gradient(circle at 50% 50%, #fff 0%, #fff6e2 60%, #ffe7b8 100%); }
+      .bloc { z-index: 20; }
+      .bloc .centre { position: absolute; left: 10%; right: 10%; top: 10%; bottom: 10%;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+      #logo { height: 230px; margin-bottom: 24px; object-fit: contain;
+        filter: drop-shadow(0 0 1.5px rgba(255,255,255,0.95)) drop-shadow(0 0 2px rgba(255,255,255,0.7)) drop-shadow(0 0 30px rgba(255,226,160,0.6)); }
+      #surtitre { font-weight: 700; font-size: 34px; letter-spacing: 0.3em; text-transform: uppercase; color: var(--accent);
+        margin-bottom: 20px; text-shadow: 0 2px 12px rgba(0,0,0,0.85); }
+      #titre { font-weight: 800; font-size: 84px; line-height: 1.08; letter-spacing: -0.01em; color: var(--ink);
+        max-width: 1450px; text-wrap: balance; text-shadow: 0 4px 18px rgba(0,0,0,0.85), 0 0 50px rgba(0,0,0,0.55); }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="4" data-fps="30" data-width="1920" data-height="1080">
+      <div id="fond">
+        <div id="fond-kb">
+          <video id="fond-media" class="clip" src="assets/section/fond.mp4" data-start="0" data-duration="4" muted playsinline data-track-index="0"></video>
+        </div>
+      </div>
+      <div id="voile" class="clip" data-start="0" data-duration="4" data-track-index="1"></div>
+      <div id="texte" class="clip bloc" data-start="0.1" data-duration="3.9" data-track-index="2">
+        <div class="centre">
+          <img id="logo" src="assets/section/logo.png" alt="" />
+          <div id="surtitre" data-var-text="surtitre">Saisons spirituelles · Partie 2</div>
+          <div id="titre" data-var-text="titre">Les appels de Dieu dans Romains</div>
+        </div>
+      </div>
+      <div id="eclat-clip" class="clip" data-start="0" data-duration="0.8" data-track-index="3" style="position:absolute;inset:0;z-index:30">
+        <div id="eclat"></div>
+      </div>
+      <div id="blanc-clip" class="clip" data-start="3.45" data-duration="0.55" data-track-index="4" style="position:absolute;inset:0;z-index:40">
+        <div id="blanc"></div>
+      </div>
+      <audio id="musique" class="clip" src="assets/section/musique.m4a" data-start="0" data-duration="4" data-volume="1" data-track-index="5"></audio>
+    </div>
+    <script>
+      (function () {
+        const v = (window.__hyperframes && window.__hyperframes.getVariables) ? window.__hyperframes.getVariables() : {};
+        document.documentElement.style.setProperty("--accent", v.accent || "#F2C46D");
+        if (v.avec_logo === false) document.getElementById("logo").style.display = "none";
+        if (!v.surtitre) document.getElementById("surtitre").style.display = "none";
+
+        const tl = gsap.timeline({ paused: true });
+        tl.fromTo("#fond-kb", { scale: 1.0 }, { scale: 1.05, duration: 4, ease: "none" }, 0);
+        tl.fromTo("#eclat", { scale: 0.1 }, { scale: 4.2, duration: 0.75, ease: "power3.out" }, 0);
+        tl.fromTo("#eclat", { opacity: 1 }, { opacity: 0, duration: 0.75, ease: "power1.in" }, 0);
+        tl.fromTo("#logo", { opacity: 0, scale: 0.7, y: 20 }, { opacity: 1, scale: 1, y: 0, duration: 0.6, ease: "back.out(1.4)" }, 0.15);
+        tl.fromTo("#surtitre", { opacity: 0, scaleX: 1.35, scaleY: 1.1 }, { opacity: 1, scaleX: 1, scaleY: 1, duration: 0.7, ease: "expo.out" }, 0.3);
+        tl.fromTo("#titre", { opacity: 0, filter: "blur(10px)", y: 16 }, { opacity: 1, filter: "blur(0px)", y: 0, duration: 0.45, ease: "power3.out" }, 0.45);
+        tl.fromTo("#texte .centre", { scale: 1 }, { scale: 1.04, duration: 3.4, ease: "none" }, 0.1);
+        tl.fromTo("#blanc", { opacity: 0 }, { opacity: 1, duration: 0.5, ease: "power2.in" }, 3.47);
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+        tl.seek(0);
+      })();
+    </script>
+  </body>
+</html>

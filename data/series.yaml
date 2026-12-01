@@ -1,0 +1,172 @@
+# Registre des séries (thèmes qui reviennent d'une vidéo à l'autre). Modifiable à la main :
+#  - titre_court : affiché dans l'opening (« Les saisons spirituelles · Partie 3 »), l'ending et le titre YouTube ;
+#  - episodes : l'ordre de la liste donne le numéro de partie ; déplace, retire ou rattache un épisode
+#    (video = nom du dossier dans outputs/, section = numéro du chapitre dans sections.json) ;
+#  - playlist : (facultatif) lien de la playlist YouTube de la série, repris dans les descriptions.
+# Une vidéo déjà présente ici n'est plus recalculée par le notebook : tes corrections sont gardées.
+
+series:
+  les-saisons-spirituelles:
+    titre: "Les saisons spirituelles et leur importance dans la vie chrétienne"
+    titre_court: "Saisons spirituelles"
+    episodes:
+      - {video: cpj2026-day1, section: 1}
+      - {video: cpj2026-day1, section: 2}
+      - {video: cpj2026-day1, section: 6}
+      - {video: cpj2026-day1, section: 7}
+      - {video: cpj2026-day1, section: 10}
+  la-preparation:
+    titre: "La préparation et la réussite d'une convention de jeûne"
+    titre_court: "Saisons de visitation"
+    episodes:
+      - {video: cpj2026-day1, section: 3}
+      - {video: cpj2026-day1, section: 4}
+  les-saisons-de-miracles:
+    titre: "Les saisons de miracles et d'expansion dans le ministère"
+    titre_court: "Les saisons de miracles"
+    episodes:
+      - {video: cpj2026-day1, section: 5}
+  la-necessite-d-une-vie-transformee:
+    titre: "La nécessité d'une vie transformée après le jeûne"
+    titre_court: "Transforme ta vie"
+    episodes:
+      - {video: cpj2026-day1, section: 8}
+      - {video: cpj2026-day1, section: 12}
+  l-importance-du-renouvellement-spirituel:
+    titre: "L'importance du renouvellement spirituel par l'Esprit Saint dans les moments de désespoir"
+    titre_court: "L'importance du renouvellement spirituel"
+    episodes:
+      - {video: cpj2026-day1, section: 9}
+  le-besoin-d-un-reveil-spirituel:
+    titre: "Le besoin d'un réveil spirituel pour un ministère actif et joyeux"
+    titre_court: "Réveil spirituel"
+    episodes:
+      - {video: cpj2026-day1, section: 13}
+      - {video: cpj2026-day1, section: 18}
+  les-consequences-du-manque-d-affection:
+    titre: "Les conséquences du manque d'affection spirituelle sur le ministère et les relations"
+    titre_court: "Vivant pour Dieu"
+    episodes:
+      - {video: cpj2026-day1, section: 14}
+      - {video: cpj2026-day1, section: 15}
+  transformation-spirituelle:
+    titre: "Transformation spirituelle par imitation et renouvellement"
+    titre_court: "La chèvre et le lion"
+    episodes:
+      - {video: cpj2026-day1, section: 16}
+      - {video: cpj2026-day1, section: 17}
+  la-priere:
+    titre: "La prière selon la mesure de notre foi et ses conséquences"
+    titre_court: "La prière"
+    episodes:
+      - {video: cpj2026-day1, section: 19}
+  l-appel-de-dieu:
+    titre: "L'appel de Dieu dans l'Epître aux Romains révèle quatre dimensions distinctes de la vocation chrétienne, invitant à une obéissance profonde et à une appartenance totale à Jésus-Christ."
+    titre_court: "L'appel de Dieu"
+    episodes:
+      - {video: cpj2026-day2, section: 1}
+  appartenir-a-jesus-christ-signifie-abandonner:
+    titre: "Appartenir à Jésus-Christ signifie abandonner toute volonté propre pour soumettre sa vie entière à sa seigneurie absolue, sans réserve ni doute."
+    titre_court: "Appartenir à Jésus-Christ signifie abandonner"
+    episodes:
+      - {video: cpj2026-day2, section: 2}
+  l-ambition-humaine-doit-etre-soumise:
+    titre: "L'ambition humaine doit être soumise à la volonté divine pour éviter la rébellion et reconnaître la seigneurie absolue de Jésus-Christ sur toute capacité et appel reçu."
+    titre_court: "L'ambition humaine doit être soumise"
+    episodes:
+      - {video: cpj2026-day2, section: 3}
+  l-abandon-absolu-a-dieu-comme:
+    titre: "L'abandon absolu à Dieu comme condition unique pour connaître et accepter sa volonté, sans conflit ni résistance intérieure."
+    titre_court: "L'abandon absolu à Dieu comme"
+    episodes:
+      - {video: cpj2026-day2, section: 4}
+  les-limites-humaines:
+    titre: "Les limites humaines dans le leadership : seul le Saint-Esprit transforme durablement les cœurs, non les efforts ou les traitements extérieurs."
+    titre_court: "Les limites humaines"
+    episodes:
+      - {video: cpj2026-day2, section: 5}
+  les-deux-systemes-irreconciliables-de:
+    titre: "Les deux systèmes irréconciliables de pensée entre ceux qui suivent Dieu et ceux attachés au monde empêchent toute unité authentique sans conversion radicale"
+    titre_court: "Les deux systèmes irréconciliables de"
+    episodes:
+      - {video: cpj2026-day2, section: 6}
+  l-appel-universel-a-la-foi:
+    titre: "L'appel universel à la foi active, à l'appartenance à Jésus-Christ et à la sainteté comme fondement commun de tous les croyants selon l'Epître aux Romains"
+    titre_court: "L'appel universel à la foi"
+    episodes:
+      - {video: cpj2026-day2, section: 7}
+  l-appel-general-a-la-saintete:
+    titre: "L'appel général à la sainteté dans l'Église englobe des vocations particulières comme celle d'apôtre, distinctes mais complémentaires au service commun de Dieu"
+    titre_court: "L'appel général à la sainteté"
+    episodes:
+      - {video: cpj2026-day2, section: 8}
+  l-appel-specifique-a-l-apostolat-exige:
+    titre: "L'appel spécifique à l'apostolat exige une mission distincte et une fidélité inébranlable au dépôt confié par Jésus-Christ, illustrée par l'exemple de Paul et Timothée."
+    titre_court: "L'appel spécifique à l'apostolat exige"
+    episodes:
+      - {video: cpj2026-day2, section: 9}
+  l-apotre:
+    titre: "L'apôtre, appelé à une vie radicalement dévouée à l'évangile, renonce à des libertés humaines comme le mariage ou la stabilité pour une mission centrée sur la souffrance et la fidélité au Christ."
+    titre_court: "L'apôtre"
+    episodes:
+      - {video: cpj2026-day2, section: 10}
+  l-apotre-renonce-aux-soutiens-materiels:
+    titre: "L'apôtre renonce aux soutiens matériels et aux comparaisons humaines pour manifester une séparation radicale au service de son appel spécifique, distinct des obligations communes aux croyants"
+    titre_court: "L'apôtre renonce aux soutiens matériels"
+    episodes:
+      - {video: cpj2026-day2, section: 11}
+  l-appel-apostolique-exige-une-consecration:
+    titre: "L'appel apostolique exige une consécration radicale et sans compromis, distincte des obligations communes aux croyants, avec des exemples concrets de renoncements et de fidélité à la mission divine."
+    titre_court: "L'appel apostolique exige une consécration"
+    episodes:
+      - {video: cpj2026-day2, section: 12}
+  un-imposteur-chretien-est-celui:
+    titre: "Un imposteur chrétien est celui dont la vie ne correspond pas à l'appel de Jésus-Christ à aimer ses ennemis et à vivre en perfection divine."
+    titre_court: "Un imposteur chrétien est celui"
+    episodes:
+      - {video: jour-3-croisade-de-priere-et-de-jeune-2026, section: 1}
+  l-obeissance-a-jesus-christ-exige-d-aimer:
+    titre: "L'obéissance à Jésus-Christ exige d'aimer ses ennemis par la bonté, non par la tromperie ou la vengeance, pour ressembler à Dieu qui bénit tous les hommes."
+    titre_court: "L'obéissance à Jésus-Christ exige d'aimer"
+    episodes:
+      - {video: jour-3-croisade-de-priere-et-de-jeune-2026, section: 2}
+  l-hypocrisie-des-faux-freres-se:
+    titre: "L'hypocrisie des faux frères se révèle quand leur vie ne correspond pas à leur engagement missionnaire et à l'amour fraternel authentique."
+    titre_court: "L'hypocrisie des faux frères se"
+    episodes:
+      - {video: jour-3-croisade-de-priere-et-de-jeune-2026, section: 3}
+  un-vrai-chretien:
+    titre: "Un vrai chrétien et missionnaire doit incarner son nom par l'obéissance à l'appel de Jésus-Christ et l'amour actif envers tous, sans hypocrisie ni exclusion."
+    titre_court: "Un vrai chrétien"
+    episodes:
+      - {video: jour-3-croisade-de-priere-et-de-jeune-2026, section: 4}
+  la-vraie-communion-missionnaire-exige:
+    titre: "La vraie communion missionnaire exige une unité concrète entre vie personnelle et engagement international, sans individualisme ni contradiction avec l'appel de Jésus-Christ."
+    titre_court: "La vraie communion missionnaire exige"
+    episodes:
+      - {video: jour-3-croisade-de-priere-et-de-jeune-2026, section: 5}
+  veiller-sur-sa-vie:
+    titre: "Veiller sur sa vie et son ministère exige de confronter la vérité de ses faits, même douloureux, pour éviter l'hypocrisie et restaurer une intégrité authentique devant Dieu et les frères"
+    titre_court: "Veiller sur sa vie"
+    episodes:
+      - {video: jour-3-croisade-de-priere-et-de-jeune-2026, section: 6}
+  les-derniers-temps-seront-marques:
+    titre: "Les derniers temps seront marqués par des dirigeants religieux hypocrites qui pervertissent la vérité et manipulent les fidèles sous couvert de piété apparente"
+    titre_court: "Les derniers temps seront marqués"
+    episodes:
+      - {video: jour-3-croisade-de-priere-et-de-jeune-2026, section: 7}
+  un-vrai-serviteur-de-jesus-christ:
+    titre: "Un vrai serviteur de Jésus-Christ démontre son authenticité par une vie transparente et humble, contrastant avec les imposteurs qui cherchent la gloire et cachent leurs contradictions."
+    titre_court: "Un vrai serviteur de Jésus-Christ"
+    episodes:
+      - {video: jour-3-croisade-de-priere-et-de-jeune-2026, section: 8}
+  l-hypocrisie-des-faux-prophetes:
+    titre: "L'hypocrisie des faux prophètes et dirigeants religieux se révèle quand ils corrompent la dévotion par la sensualité et le vol spirituel sous couvert de zèle apparent"
+    titre_court: "L'hypocrisie des faux prophètes"
+    episodes:
+      - {video: jour-3-croisade-de-priere-et-de-jeune-2026, section: 9}
+  l-appel-divin-exige-une-vie:
+    titre: "L'appel divin exige une vie d'intégrité absolue et de pureté spirituelle, non des privilèges ou des apparences trompeuses, sous peine de jugement divin."
+    titre_court: "L'appel divin exige une vie"
+    episodes:
+      - {video: jour-3-croisade-de-priere-et-de-jeune-2026, section: 10}

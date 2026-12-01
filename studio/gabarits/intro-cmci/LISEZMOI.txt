@@ -1,0 +1,10 @@
+Intro CMCI Belgique - 12 s - HyperFrames
+1) Dezipper ce dossier. Prerequis : Node.js 22+ et FFmpeg.
+2) Dans le dossier :
+   npx hyperframes lint
+   npx hyperframes validate
+   npx hyperframes preview     (apercu navigateur)
+   npx hyperframes render --output intro-cmci.mp4
+3) Fond IA optionnel : mettre le clip dans assets/bg.mp4 puis decommenter le bloc <video> dans index.html.
+4) Musique optionnelle : assets/music.mp3 puis decommenter le bloc <audio>.
+Texte du titre : modifier TITLE et SUBTITLE au debut du <script>.

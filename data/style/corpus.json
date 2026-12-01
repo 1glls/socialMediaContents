@@ -1,0 +1,409 @@
+{
+ "maj": "2026-11-26 20:31",
+ "videos_chaine": 26,
+ "appariees": 20,
+ "titres_modifies": 11,
+ "descriptions_modifiees": 3,
+ "paires": [
+  {
+   "video": "cpj2026-day2",
+   "chapitre": 6,
+   "youtube_id": "_Tl8jJlhDbE",
+   "vues": 0,
+   "publie_le": "2026-11-26",
+   "appariement": 1.0,
+   "auteur": "",
+   "miniature_texte": "Pensées opposées Ennemis",
+   "propose": {
+    "titre": "Pourquoi Dieu et le monde ne peuvent pas s’entendre",
+    "description": "Tu veux l’unité entre croyants et mondains, mais leurs logiques sont aux antipodes. Quand Dieu appelle à l’abandon, le monde exige la réussite. Découvre pourquoi cette opposition est insurmontable sans conversion."
+   },
+   "publie": {
+    "titre": "Pourquoi Dieu et le monde ne peuvent pas s’entendre",
+    "description": "Tu veux l’unité entre croyants et mondains, mais leurs logiques sont aux antipodes. Quand Dieu appelle à l’abandon, le monde exige la réussite. Découvre pourquoi cette opposition est insurmontable sans conversion."
+   },
+   "titre_modifie": false,
+   "description_modifiee": false
+  },
+  {
+   "video": "cpj2026-day2",
+   "chapitre": 10,
+   "youtube_id": "gC5D30jrFAo",
+   "vues": 2,
+   "publie_le": "2026-11-26",
+   "appariement": 1.0,
+   "auteur": "",
+   "miniature_texte": "Vivre différemment",
+   "propose": {
+    "titre": "Mariage et travail : l'évangile te les interdit-il ?",
+    "description": "Un apôtre n'a-t-il pas le droit de se marier ou de trouver un travail ? Examine ces questions à la lumière de l'exemple de Pierre, un apôtre accompagné d'une épouse. Tu entendras aussi parler de la vie que l'apôtre a embrassée et de sa souffrance, qu'il évoque en s'adressant à Timothée."
+   },
+   "publie": {
+    "titre": "Suit l'exemple des premiers Chretiens : embrasse la vie attachée au fait d'etre Chretien",
+    "description": "Un Chrétien doit-il se limiter à se marier ou à trouver un travail ? Examine ces questions à la lumière de l'exemple de Pierre, un apôtre accompagné d'une épouse. Tu entendras aussi parler de la vie que l'apôtre Paul a embrassée et de sa souffrance, qu'il évoque en s'adressant à Timothée."
+   },
+   "titre_modifie": true,
+   "description_modifiee": true
+  },
+  {
+   "video": "cpj2026-day1",
+   "chapitre": 1,
+   "youtube_id": "fsMqJ7WQoNU",
+   "vues": 67,
+   "publie_le": "2026-11-17",
+   "appariement": 1.0,
+   "auteur": "",
+   "miniature_texte": "Ta saison arrive",
+   "propose": {
+    "titre": "Saisons spirituelles : sais-tu reconnaître celle de Dieu ?",
+    "description": "Il y a des saisons dans la vie spirituelle comme dans la nature : apprends à les reconnaître et à les attendre.\nÀ partir de Luc 4:18-19, Théodore Andoseh montre que l'onction du Saint-Esprit ne sert pas seulement à guérir ou à délivrer : elle ouvre une nouvelle saison et apporte le réveil. Travailler dans la mauvaise saison frustre l'effort ; la bonne saison le fait fructifier."
+   },
+   "publie": {
+    "titre": "Saisons spirituelles part 1: sais-tu reconnaître celle de Dieu ?",
+    "description": "Il y a des saisons dans la vie spirituelle comme dans la nature : apprends à les reconnaître et à les attendre.\nÀ partir de Luc 4:18-19, Théodore Andoseh montre que l'onction du Saint-Esprit ne sert pas seulement à guérir ou à délivrer : elle ouvre une nouvelle saison et apporte le réveil. Travailler dans la mauvaise saison frustre l'effort ; la bonne saison le fait fructifier."
+   },
+   "titre_modifie": true,
+   "description_modifiee": false
+  },
+  {
+   "video": "cpj2026-day1",
+   "chapitre": 2,
+   "youtube_id": "XtJbNkh985s",
+   "vues": 59,
+   "publie_le": "2026-11-17",
+   "appariement": 0.92,
+   "auteur": "",
+   "miniature_texte": "1000 grains",
+   "propose": {
+    "titre": "1000 grains sur un seul épi : les miracles d'une année bénie",
+    "description": "Du poulet qui ne finissait pas, du riz et du maïs multipliés, des épis de 1000 grains : des témoignages vécus d'une année de bénédiction.\nThéodore Andoseh et plusieurs témoins racontent comment Dieu a pourvu, bien au-delà du nécessaire, pendant la convention et dans les champs, lors de « l'année d'Isaac ». Une invitation à ne pas oublier ce que Dieu a fait."
+   },
+   "publie": {
+    "titre": "Saisons spirituelles part 2 : Les miracles d'une année bénie, 1000 grains sur un seul épi",
+    "description": "Du poulet qui ne finissait pas, du riz et du maïs multipliés, des épis de 1000 grains : des témoignages vécus d'une année de bénédiction.\nLe frere Théodore Andoseh et plusieurs freres racontent comment Dieu a pourvu, bien au-delà du nécessaire, pendant la convention et dans les champs, lors de « l'année d'Isaac ». Une invitation à ne pas oublier ce que Dieu a fait pendant les saisons passées.\n\n\nRejoignez nous sur https://www.cmcibelgique.org/"
+   },
+   "titre_modifie": true,
+   "description_modifiee": true
+  },
+  {
+   "video": "cpj2026-day1",
+   "chapitre": 3,
+   "youtube_id": "VboC9T9n4sQ",
+   "vues": 21,
+   "publie_le": "2026-11-20",
+   "appariement": 1.0,
+   "auteur": "",
+   "miniature_texte": "40 jours",
+   "propose": {
+    "titre": "Jeûner 40 jours : le jour où 35 frères ont suivi l'exemple",
+    "description": "Un responsable qui ne jeûnait pas, une prière prononcée presque malgré lui, et 35 frères qui jeûnent 40 jours : un témoignage sur la force de l'exemple.\nCette année-là est devenue une saison de visitation : des églises implantées dans de nombreuses localités et 100 chefs de villages qui ont cru. Puis une question à se poser : pourquoi Dieu te donnerait-il davantage si tu ne gardes pas ce qu'il t'a déjà donné ?"
+   },
+   "publie": {
+    "titre": "Jeûner 40 jours : le jour où 35 frères ont suivi l'exemple",
+    "description": "Un responsable qui ne jeûnait pas, une prière prononcée presque malgré lui, et 35 frères qui jeûnent 40 jours : un témoignage sur la force de l'exemple.\nCette année-là est devenue une saison de visitation : des églises implantées dans de nombreuses localités et 100 chefs de villages qui ont cru. Puis une question à se poser : pourquoi Dieu te donnerait-il davantage si tu ne gardes pas ce qu'il t'a déjà donné ?"
+   },
+   "titre_modifie": false,
+   "description_modifiee": false
+  },
+  {
+   "video": "cpj2026-day1",
+   "chapitre": 4,
+   "youtube_id": "iunVryDSRx0",
+   "vues": 14,
+   "publie_le": "2026-11-20",
+   "appariement": 1.0,
+   "auteur": "",
+   "miniature_texte": "Ils se repentaient",
+   "propose": {
+    "titre": "Des milliers de jeunes en larmes : le réveil de 2009",
+    "description": "Des réunions de 18 heures où des jeunes confessaient leurs péchés en larmes, des dizaines de milliers de personnes remplies du Saint-Esprit : le récit des saisons de repentance vécues à partir de 2009.\nDes témoignages des camps de Ngaoundéré et de Bonabéri, un avertissement sur le cœur qui s'endurcit, et un appel : ne pas oublier ce que Dieu a fait."
+   },
+   "publie": {
+    "titre": "Des milliers de jeunes en larmes : le réveil de 2009",
+    "description": "Des réunions de 18 heures où des jeunes confessaient leurs péchés en larmes, des dizaines de milliers de personnes remplies du Saint-Esprit : le récit des saisons de repentance vécues à partir de 2009.\nDes témoignages des camps de Ngaoundéré et de Bonabéri, un avertissement sur le cœur qui s'endurcit, et un appel : ne pas oublier ce que Dieu a fait."
+   },
+   "titre_modifie": false,
+   "description_modifiee": false
+  },
+  {
+   "video": "cpj2026-day1",
+   "chapitre": 5,
+   "youtube_id": "Czh_kvNLUnw",
+   "vues": 23,
+   "publie_le": "2026-11-20",
+   "appariement": 1.0,
+   "auteur": "",
+   "miniature_texte": "30 résurrections",
+   "propose": {
+    "titre": "Plus de 30 résurrections : se souvenir des miracles de Dieu",
+    "description": "Des morts ressuscités, des centaines de guérisons, des aveugles qui voient : en 2014, Dieu a donné une saison de miracles inhabituels.\nPuis, en 2015 et 2016, une saison d'expansion : près de 60 nations atteintes en deux ans. Pourquoi oublions-nous si vite ce que Dieu a fait ?"
+   },
+   "publie": {
+    "titre": "Plus de 30 résurrections : se souvenir des miracles de Dieu",
+    "description": "Des morts ressuscités, des centaines de guérisons, des aveugles qui voient : en 2014, Dieu a donné une saison de miracles inhabituels.\nPuis, en 2015 et 2016, une saison d'expansion : près de 60 nations atteintes en deux ans. Pourquoi oublions-nous si vite ce que Dieu a fait ?"
+   },
+   "titre_modifie": false,
+   "description_modifiee": false
+  },
+  {
+   "video": "cpj2026-day1",
+   "chapitre": 6,
+   "youtube_id": "KRXkQvWHJls",
+   "vues": 42,
+   "publie_le": "2026-11-20",
+   "appariement": 0.78,
+   "auteur": "",
+   "miniature_texte": "Ton jeûne compte",
+   "propose": {
+    "titre": "Pourquoi jeûner encore ? Quand Dieu change le jeûne en joie",
+    "description": "Si Dieu n'écoutait pas, à quoi bon jeûner ? Toutes les saisons de visitation vécues par le ministère sont venues après des jeûnes.\nLe travail seul ne suffit pas : il doit coopérer avec les saisons que Dieu donne. Et Zacharie 8 promet que nos jeûnes deviendront des saisons de joie."
+   },
+   "publie": {
+    "titre": "Saisons spirituelles  part 3 : Pourquoi jeûner encore ?  Dieu change le jeûne en joie",
+    "description": "Si Dieu n'écoutait pas, à quoi bon jeûner ? Toutes les saisons de visitation vécues par le ministère sont venues après des jeûnes.\nLe travail seul ne suffit pas : il doit coopérer avec les saisons que Dieu donne. Et le fr theodore s'appuyant sur les paroles du fr Zach Fomum recu du Seigneur promet que nos jeûnes deviendront des saisons de joie."
+   },
+   "titre_modifie": true,
+   "description_modifiee": true
+  },
+  {
+   "video": "cpj2026-day1",
+   "chapitre": 7,
+   "youtube_id": "94PTnbHwP-8",
+   "vues": 38,
+   "publie_le": "2026-11-20",
+   "appariement": 1.0,
+   "auteur": "",
+   "miniature_texte": "Rencontre-le encore",
+   "propose": {
+    "titre": "Repentance : la clé d'un temps de rafraîchissement avec Jésus",
+    "description": "Ta vie te semble lourde ? Peut-être parce que tu n'as pas remercié Dieu pour ce que tu as déjà.\nÀ partir d'Actes 3:19-20 : la repentance sincère, pas pour remplir des formalités, ouvre un temps de rafraîchissement et une nouvelle rencontre avec Jésus."
+   },
+   "publie": {
+    "titre": "Saisons spirituelles  part 4 : La Repentance, la clé d'un temps de rafraîchissement avec Jésus",
+    "description": "Ta vie te semble lourde ? Peut-être parce que tu n'as pas remercié Dieu pour ce que tu as déjà.\nÀ partir d'Actes 3:19-20 : la repentance sincère, pas pour remplir des formalités, ouvre un temps de rafraîchissement et une nouvelle rencontre avec Jésus."
+   },
+   "titre_modifie": true,
+   "description_modifiee": false
+  },
+  {
+   "video": "cpj2026-day1",
+   "chapitre": 8,
+   "youtube_id": "bFDEFgyi89c",
+   "vues": 11,
+   "publie_le": "2026-11-20",
+   "appariement": 1.0,
+   "auteur": "",
+   "miniature_texte": "Sois sincère",
+   "propose": {
+    "titre": "Après le jeûne : pourquoi ta vie n'a-t-elle pas changé ?",
+    "description": "Personne ne vivra ta vie à ta place : après le jeûne, c'est toi qui vivras dans ta peau.\nUn appel à la sincérité devant Dieu : ne pas imiter les témoignages des autres, faire la révision de son cœur comme on révise un moteur, et repartir avec un nouvel élan."
+   },
+   "publie": {
+    "titre": "Transforme ta vie part 1 : Après le jeûne, pourquoi ta vie n'a-t-elle pas changé ?",
+    "description": "Personne ne vivra ta vie à ta place : après le jeûne, c'est toi qui vivras dans ta peau.\nUn appel à la sincérité devant Dieu : ne pas imiter les témoignages des autres, faire la révision de son cœur comme on révise un moteur, et repartir avec un nouvel élan."
+   },
+   "titre_modifie": true,
+   "description_modifiee": false
+  },
+  {
+   "video": "cpj2026-day1",
+   "chapitre": 9,
+   "youtube_id": "VNg0CmasxtE",
+   "vues": 6,
+   "publie_le": "2026-11-20",
+   "appariement": 1.0,
+   "auteur": "",
+   "miniature_texte": "La vie revient",
+   "propose": {
+    "titre": "Tu as peur de l'avenir ? Quand Dieu envoie son Esprit",
+    "description": "Peur de l'avenir, peur de tout : la crainte remplit la vie quand Dieu cache sa face. Mais quand il envoie son Esprit, la vie revient.\nÀ partir du Psaume 104 et de Luc 11, une invitation à croire que le Père donne le Saint-Esprit à ceux qui le lui demandent."
+   },
+   "publie": {
+    "titre": "Tu as peur de l'avenir ? Dieu envoie son Esprit pour te soutenir",
+    "description": "Peur de l'avenir, peur de tout : la crainte remplit la vie quand Dieu cache sa face. Mais quand il envoie son Esprit, la vie revient.\nÀ partir du Psaume 104 et de Luc 11, une invitation à croire que le Père donne le Saint-Esprit à ceux qui le lui demandent."
+   },
+   "titre_modifie": true,
+   "description_modifiee": false
+  },
+  {
+   "video": "cpj2026-day1",
+   "chapitre": 10,
+   "youtube_id": "vveXhtaGP6A",
+   "vues": 44,
+   "publie_le": "2026-11-21",
+   "appariement": 1.0,
+   "auteur": "",
+   "miniature_texte": "Relevé par Dieu",
+   "propose": {
+    "titre": "Brisé puis relevé : 25 ans sans tomber malade",
+    "description": "Le missionnaire Stanley Jones était brisé dans son corps ; après une nouvelle consécration, il a servi presque 25 ans sans tomber malade. Dieu donne des saisons de résurrection.\nIl donne aussi des saisons de travail (Ecclésiaste 3) : qu'est-ce que Dieu veut que tu fasses en cette saison ?"
+   },
+   "publie": {
+    "titre": "Saisons spirituelles  part 5 : Brisé puis relevé, 25 ans sans tomber malade",
+    "description": "Le missionnaire Stanley Jones était brisé dans son corps ; après une nouvelle consécration, il a servi presque 25 ans sans tomber malade. Dieu donne des saisons de résurrection.\nIl donne aussi des saisons de travail (Ecclésiaste 3) : qu'est-ce que Dieu veut que tu fasses en cette saison ?"
+   },
+   "titre_modifie": true,
+   "description_modifiee": false
+  },
+  {
+   "video": "cpj2026-day1",
+   "chapitre": 12,
+   "youtube_id": "uw2u5JMmU9E",
+   "vues": 53,
+   "publie_le": "2026-11-21",
+   "appariement": 1.0,
+   "auteur": "",
+   "miniature_texte": "Réveille-toi",
+   "propose": {
+    "titre": "Réveil : pourquoi Dieu a besoin de chrétiens vivants",
+    "description": "Confier une grande vision à des personnes lassées, c'est la condamner. Ce sont les vivants, ceux qui ont connu le réveil, qui peuvent travailler.\nPourquoi ce jeûne veut entraîner chacun dans le réveil, à partir du Psaume 115 : ce ne sont pas les morts qui louent l'Éternel."
+   },
+   "publie": {
+    "titre": "Dieu a besoin de chrétiens vivants",
+    "description": "Confier une grande vision à des personnes lassées, c'est la condamner. Ce sont les vivants, ceux qui ont connu le réveil, qui peuvent travailler.\nPourquoi ce jeûne veut entraîner chacun dans le réveil, à partir du Psaume 115 : ce ne sont pas les morts qui louent l'Éternel."
+   },
+   "titre_modifie": true,
+   "description_modifiee": false
+  },
+  {
+   "video": "cpj2026-day1",
+   "chapitre": 13,
+   "youtube_id": "995iC2U9ffY",
+   "vues": 27,
+   "publie_le": "2026-11-21",
+   "appariement": 1.0,
+   "auteur": "",
+   "miniature_texte": "Encore vivant ?",
+   "propose": {
+    "titre": "Seuls les vivants servent Dieu : as-tu besoin du réveil ?",
+    "description": "Une personne écrasée par son âge, la pauvreté ou ses regrets ne peut pas porter une grande vision : ses plaintes le montrent déjà.\nCe sont les vivants, ceux qui veulent encore rendre Dieu heureux, qui le servent. La joie de l'Éternel est notre force."
+   },
+   "publie": {
+    "titre": "Seuls les vivants servent Dieu : as-tu besoin du réveil ?",
+    "description": "Une personne écrasée par son âge, la pauvreté ou ses regrets ne peut pas porter une grande vision : ses plaintes le montrent déjà.\nCe sont les vivants, ceux qui veulent encore rendre Dieu heureux, qui le servent. La joie de l'Éternel est notre force."
+   },
+   "titre_modifie": false,
+   "description_modifiee": false
+  },
+  {
+   "video": "cpj2026-day1",
+   "chapitre": 14,
+   "youtube_id": "9Iqnx-dGRuI",
+   "vues": 10,
+   "publie_le": "2026-11-21",
+   "appariement": 1.0,
+   "auteur": "",
+   "miniature_texte": "La vie t'a dépassé",
+   "propose": {
+    "titre": "Pourquoi tu te plains toujours : quand la vie t'a dépassé",
+    "description": "Si tu te plains chaque jour, c'est peut-être que la vie t'a dépassé. On ne peut pas poser une grande mission sur quelqu'un qui est déjà à bout.\nAvec une histoire de fiançailles pleine d'humour : ce sont les vivants qui adorent Dieu et qui le servent."
+   },
+   "publie": {
+    "titre": "Pourquoi tu te plains toujours ? La vie t'a dépassé",
+    "description": "Si tu te plains chaque jour, c'est peut-être que la vie t'a dépassé. On ne peut pas poser une grande mission sur quelqu'un qui est déjà à bout.\nAvec une histoire de fiançailles pleine d'humour : ce sont les vivants qui adorent Dieu et qui le servent."
+   },
+   "titre_modifie": true,
+   "description_modifiee": false
+  },
+  {
+   "video": "cpj2026-day1",
+   "chapitre": 15,
+   "youtube_id": "j2SlYFThjk0",
+   "vues": 47,
+   "publie_le": "2026-11-21",
+   "appariement": 1.0,
+   "auteur": "",
+   "miniature_texte": "Commence aujourd'hui",
+   "propose": {
+    "titre": "Commence là où tu es : Dieu t'amènera plus loin que tu penses",
+    "description": "Pas besoin d'attendre que la terre tremble : quel que soit ton niveau spirituel, fais comme si tu commençais ta vie chrétienne aujourd'hui, et vois jusqu'où Dieu va t'amener.\nUn message simple et pressant, car une saison de vitesse arrive."
+   },
+   "publie": {
+    "titre": "Commence là où tu es : Dieu t'amènera plus loin que tu penses",
+    "description": "Pas besoin d'attendre que la terre tremble : quel que soit ton niveau spirituel, fais comme si tu commençais ta vie chrétienne aujourd'hui, et vois jusqu'où Dieu va t'amener.\nUn message simple et pressant, car une saison de vitesse arrive."
+   },
+   "titre_modifie": false,
+   "description_modifiee": false
+  },
+  {
+   "video": "cpj2026-day1",
+   "chapitre": 16,
+   "youtube_id": "Ii20SMGr8Zg",
+   "vues": 43,
+   "publie_le": "2026-11-21",
+   "appariement": 1.0,
+   "auteur": "",
+   "miniature_texte": "Chèvre ou lion ?",
+   "propose": {
+    "titre": "La chèvre qui voulait devenir lion : es-tu vraiment chrétien ?",
+    "description": "Une chèvre, fatiguée que personne ne la craigne, apprend à porter une crinière, à rugir et à manger comme un lion. Que se passe-t-il quand elle rejoint enfin les lions ?\nUne fable pleine d'humour pour comprendre ce qui fait vraiment un chrétien. La réponse dans la partie 2."
+   },
+   "publie": {
+    "titre": "La chèvre qui voulait devenir lion : es-tu vraiment chrétien ?",
+    "description": "Une chèvre, fatiguée que personne ne la craigne, apprend à porter une crinière, à rugir et à manger comme un lion. Que se passe-t-il quand elle rejoint enfin les lions ?\nUne fable pleine d'humour pour comprendre ce qui fait vraiment un chrétien. La réponse dans la partie 2."
+   },
+   "titre_modifie": false,
+   "description_modifiee": false
+  },
+  {
+   "video": "cpj2026-day1",
+   "chapitre": 17,
+   "youtube_id": "cn3aSohlW9o",
+   "vues": 6,
+   "publie_le": "2026-11-21",
+   "appariement": 1.0,
+   "auteur": "",
+   "miniature_texte": "Né de nouveau",
+   "propose": {
+    "titre": "On ne devient pas chrétien en imitant : il faut naître de nouveau",
+    "description": "Aller à l'église, prier et parler comme les chrétiens ne fait pas de toi un chrétien : un lion est un lion parce qu'il est né lion.\nLa conclusion de la fable de la chèvre, puis un appel : suivre les serviteurs de Dieu comme des modèles accessibles, au lieu de les admirer comme des exceptions."
+   },
+   "publie": {
+    "titre": "On ne devient pas chrétien en imitant : il faut naître de nouveau",
+    "description": "Aller à l'église, prier et parler comme les chrétiens ne fait pas de toi un chrétien : un lion est un lion parce qu'il est né lion.\nLa conclusion de la fable de la chèvre, puis un appel : suivre les serviteurs de Dieu comme des modèles accessibles, au lieu de les admirer comme des exceptions."
+   },
+   "titre_modifie": false,
+   "description_modifiee": false
+  },
+  {
+   "video": "cpj2026-day1",
+   "chapitre": 18,
+   "youtube_id": "EhklJMNj05c",
+   "vues": 28,
+   "publie_le": "2026-11-21",
+   "appariement": 1.0,
+   "auteur": "",
+   "miniature_texte": "Saül ou David ?",
+   "propose": {
+    "titre": "Saül ou David : connais-tu la manière dont Dieu te forme ?",
+    "description": "Dieu a formé Élie à l'école de ses besoins personnels : c'est en priant pour nos besoins que nous apprenons comment Dieu traite avec nous.\nÀ Saül, Dieu a tout donné avant l'épreuve ; David a dû passer 13 ans de tests avant chaque promotion. Et toi, comment Dieu te forme-t-il ?"
+   },
+   "publie": {
+    "titre": "Saül ou David : connais-tu la manière dont Dieu te forme ?",
+    "description": "Dieu a formé Élie à l'école de ses besoins personnels : c'est en priant pour nos besoins que nous apprenons comment Dieu traite avec nous.\nÀ Saül, Dieu a tout donné avant l'épreuve ; David a dû passer 13 ans de tests avant chaque promotion. Et toi, comment Dieu te forme-t-il ?"
+   },
+   "titre_modifie": false,
+   "description_modifiee": false
+  },
+  {
+   "video": "cpj2026-day1",
+   "chapitre": 19,
+   "youtube_id": "jgZWqz9l-po",
+   "vues": 58,
+   "publie_le": "2026-11-21",
+   "appariement": 1.0,
+   "auteur": "",
+   "miniature_texte": "Prière dangereuse",
+   "propose": {
+    "titre": "Ces prières qui peuvent te tuer : prier selon ta foi",
+    "description": "Demander à Dieu ce que les autres ont, ce n'est pas de la foi : c'est souvent de la jalousie ou de la cupidité.\nLa Bible appelle à prier selon la mesure de sa foi. L'exemple de Guéhazi montre qu'il y a des sujets de prière qui détruisent : apprends à connaître la manière dont Dieu traite avec toi."
+   },
+   "publie": {
+    "titre": "Ces prières qui peuvent te tuer !!! Il faut prier selon ta foi",
+    "description": "Demander à Dieu ce que les autres ont, ce n'est pas de la foi : c'est souvent de la jalousie ou de la cupidité.\nLa Bible appelle à prier selon la mesure de sa foi. L'exemple de Guéhazi montre qu'il y a des sujets de prière qui détruisent : apprends à connaître la manière dont Dieu traite avec toi."
+   },
+   "titre_modifie": true,
+   "description_modifiee": false
+  }
+ ]
+}

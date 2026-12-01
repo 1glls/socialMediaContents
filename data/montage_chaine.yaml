@@ -1,0 +1,90 @@
+# Réglages communs à toutes les vidéos montées (pipeline 2 « montage »).
+# Ce fichier se modifie à la main ; il est relu à chaque exécution du notebook montage_video.ipynb.
+
+# --- Identité de la chaîne ----------------------------------------------------
+chaine:
+  pseudo: "CMCI Belgique"                       # nom affiché dans « Abonne-toi » (vide = masqué)
+  reseaux: "YouTube · Instagram · TikTok"
+  logo: "studio/gabarits/intro-cmci/assets/logo.png"   # PNG détouré ; "" = pas de logo
+  accent: "#F2C46D"                             # couleur d'accent (doré)
+  hashtags: "#Foi #CMFI #EnseignementBiblique"  # 3 au plus : YouTube les affiche au-dessus du titre
+  prefixe_serie: "{serie} part {n} : "             # début du titre YouTube d'un chapitre de série ("" = aucun)
+  site: "https://www.cmcibelgique.org/"         # site de l'assemblée, ajouté à chaque description YouTube ("" = aucun)
+
+# --- Ouverture de la vidéo -------------------------------------------------------
+# "extrait" : la vidéo s'ouvre sur la phrase la plus forte de l'orateur (champ extrait de textes.yaml),
+#             puis une intro de marque de 4 s (logo, série · partie, titre) → accroche dès la 1re seconde.
+# "opening" : ancien opening animé de 10 s (accroche, verset, titre).
+ouverture: "extrait"
+
+# --- Gabarits HyperFrames (dossier studio/gabarits/) --------------------------
+gabarits:
+  intro_courte: "opening_court"       # ouverture: extrait
+  opening: "opening_lumiere_doree"    # ouverture: opening
+  ending: "ending"
+  ending_duree: 20                    # 20 s : laisse la place à l'écran de fin YouTube (moitié droite libre)
+  fond_opening: "data/openings/Golden_light_rays_on_navy_d0cca3e6_1080p.mp4"   # 10 s, 1920×1080
+
+# --- Catalogue des chants ------------------------------------------------------
+# debut = seconde où commence l'extrait (début d'une phrase chantée, voix comprise).
+# Un chapitre peut choisir un autre chant dans textes.yaml (chant_opening / chant_ending = clé ci-dessous).
+chants:
+  dans_les_profondeurs:
+    fichier: "data/openings/CMCI MUSIC- Dans les profondeurs 188.mp4"
+    debut: 88.55
+    titre: "Dans les profondeurs"
+    artiste: "CMCI Music"
+    usage: opening
+  merci_jesus:
+    fichier: "data/endings/Merci Jesus.mp4"
+    debut: 195.05
+    titre: "Merci Jésus"
+    artiste: "Isma Swagga"
+    usage: ending
+chant_opening_defaut: dans_les_profondeurs
+chant_ending_defaut: merci_jesus
+
+# --- Son -------------------------------------------------------------------------
+son:
+  voix_lufs: -14          # volume cible de la parole (norme YouTube)
+  musique_lufs: -16       # volume des chants de l'opening et de l'ending
+
+# --- Habillage du corps ------------------------------------------------------------
+habillage:
+  bandeau_debut: 2.0      # le bandeau titre / orateur apparaît à 2 s du début de l'enseignement...
+  bandeau_duree: 7.0      # ... et reste 7 s
+  bandeau_y: 640          # hauteur du bandeau (px depuis le haut, image 1080) : au-dessus des sous-titres et des bandeaux TV
+  filigrane: true         # petit logo en bas à droite pendant tout l'enseignement
+  filigrane_opacite: 0.55
+
+# --- Sous-titres -------------------------------------------------------------------------
+sous_titres:
+  actifs: true
+  modele_whisper: "small"           # small (rapide) ou medium (plus juste, plus lent)
+  car_par_ligne: 42
+  lignes_max: 2
+  duree_max: 6.0                    # secondes à l'écran au maximum par sous-titre
+  langues: ["fr"]                   # prédication bilingue (orateur anglais + interprète) : ["fr"] = seulement le français ; ["fr", "en"] = tout
+  police: "Montserrat"
+  taille: 54
+  marge_bas: 170                    # px entre le bas de l'image et les sous-titres (170 = au-dessus des barres TV incrustées)
+
+# --- Publication YouTube (python -m montage outputs/<video> --etapes synchroniser,publication) -----------
+# Envoi en PRIVÉ avec date de sortie planifiée : tu relis et valides dans YouTube Studio avant cette date.
+publication:
+  planifier: false            # true = privé avec sortie planifiée (publishAt) ; false = privé sans date (test day 2)
+  categorie: "29"             # 29 = Organisations à but non lucratif ; 27 = Éducation ; 22 = Vie quotidienne
+  langue: "fr"
+  heure: "18:00"              # heure de sortie (heure locale du fuseau)
+  fuseau: "Europe/Brussels"
+  par_jour: 1                 # vidéos publiées par jour
+  premier_jour: ""            # AAAA-MM-JJ : pas de sortie avant ce jour ("" = dès demain)
+  playlists_auto: true        # crée la playlist d'une série (lien noté dans data/series.yaml)
+  playlist_visibilite: "private"   # test day 2 : playlists privées, à passer en public dans Studio ("public" ensuite)
+  pour_enfants: false
+
+# --- Archivage des gros fichiers (python -m montage.archive, bouton « Archiver » de l'interface) ------------------
+archive:
+  dossier: "/run/media/guillias/SAVE/socialMediaContents"   # sur le disque SAVE (NTFS, 154 Go libres)
+  etiquette: "SAVE"           # étiquette du disque : remonté automatiquement (udisksctl) s'il est démonté
+  apres_publication: false    # true = archiver les films d'une vidéo dès que tous ses chapitres sont publiés

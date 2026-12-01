@@ -1,0 +1,325 @@
+<!doctype html>
+<!--
+  Gabarit d'opening « lumière » (8 s, 1920×1080) : adoration, louange, consolation, enseignement.
+  Rempli par montage/animation.py :
+    - textes et couleurs : variables (--variables-file variables.json) ;
+    - médias, toujours aux mêmes chemins, préparés par Python :
+        assets/section/plan1.jpg, plan2.jpg, plan3.jpg   (1920×1080, déjà recadrés et étalonnés)   fond = "images"
+        assets/section/fond.mp4                           (8 s, muet, 1920×1080, ex. clip du chant)   fond = "video"
+        (rien)                                            motion design seul : dégradé, croix de lumière  fond = "graphique"
+        assets/section/musique.m4a                        (extrait du chant, 8 s, volume déjà harmonisé)
+      Les fichiers des fonds non utilisés sont remplacés par des fichiers vides de même nom.
+        assets/section/logo.png                           (toujours présent ; PNG transparent si pas de logo)
+  Déroulé : 0–0,5 s impact lumineux · 0,4–3,4 s accroche mot par mot · 3,4–6 s verset ·
+            5,9–8 s titre du chapitre + logo · 7,6–8 s montée au blanc (raccord avec l'orateur).
+-->
+<html
+  lang="fr"
+  data-resolution="landscape"
+  data-composition-variables='[
+    {"id":"accroche","type":"string","label":"Accroche (6 mots max)","default":"Dieu t&apos;appelle par ton nom"},
+    {"id":"mot_fort","type":"string","label":"Mot mis en valeur","default":"appelle"},
+    {"id":"verset","type":"string","label":"Verset (8 mots max)","default":"Ceux qu&apos;il a prédestinés, il les a aussi appelés"},
+    {"id":"verset_ref","type":"string","label":"Référence","default":"Romains 8:30"},
+    {"id":"titre","type":"string","label":"Titre du chapitre","default":"Les appels de Dieu dans Romains"},
+    {"id":"surtitre","type":"string","label":"Événement · orateur","default":"CPJ 2026"},
+    {"id":"avec_logo","type":"boolean","label":"Afficher le logo","default":false},
+    {"id":"accent","type":"color","label":"Couleur d&apos;accent","default":"#F2C46D"},
+    {"id":"fond","type":"enum","label":"Fond","default":"graphique","options":[{"value":"images","label":"Images"},{"value":"video","label":"Vidéo"},{"value":"graphique","label":"Motion design"}]}
+  ]'
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="assets/vendor/gsap.min.js"></script>
+    <style>
+      @font-face {
+        font-family: "Cinzel";
+        src: url("assets/fonts/Cinzel.ttf");
+        font-weight: 400 900;
+      }
+      :root {
+        --ink: #ffffff;
+        --night: #07060a;
+        --accent: #f2c46d;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body {
+        width: 1920px; height: 1080px; overflow: hidden; background: var(--night);
+      }
+      #root { position: relative; width: 100%; height: 100%; font-family: "Montserrat", sans-serif; }
+
+      /* --- plans de fond (Ken Burns sur un enveloppe intérieure) --- */
+      .plan { position: absolute; inset: 0; overflow: hidden; }
+      .plan .kb { position: absolute; inset: 0; will-change: transform, opacity; }
+      .plan img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+      #fond-video { position: absolute; inset: 0; overflow: hidden; }
+      #fond-video video { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; object-fit: cover; }
+      #fond-video .teinte {
+        position: absolute; inset: 0;
+        background: linear-gradient(180deg, rgba(255,190,90,0.10) 0%, rgba(120,40,10,0.12) 100%);
+        mix-blend-mode: soft-light;
+      }
+
+      /* --- motion design : ciel profond, nébuleuses, croix de lumière --- */
+      #graphique { position: absolute; inset: 0; overflow: hidden; background: #0b0820; }
+      #graphique .ciel {
+        position: absolute; left: -25%; top: -25%; width: 150%; height: 150%;
+        background:
+          radial-gradient(ellipse 40% 35% at 30% 35%, rgba(98,52,214,0.85) 0%, rgba(98,52,214,0) 70%),
+          radial-gradient(ellipse 45% 40% at 72% 60%, rgba(214,74,120,0.70) 0%, rgba(214,74,120,0) 70%),
+          radial-gradient(ellipse 50% 45% at 50% 30%, rgba(255,184,77,0.55) 0%, rgba(255,184,77,0) 65%),
+          radial-gradient(ellipse 60% 50% at 50% 100%, rgba(18,60,170,0.9) 0%, rgba(18,60,170,0) 70%),
+          linear-gradient(180deg, #120b35 0%, #1a0f48 45%, #07061a 100%);
+      }
+      #graphique .ciel2 {
+        position: absolute; left: -30%; top: -30%; width: 160%; height: 160%; mix-blend-mode: screen;
+        background:
+          radial-gradient(ellipse 30% 22% at 62% 28%, rgba(80,200,255,0.45) 0%, rgba(80,200,255,0) 70%),
+          radial-gradient(ellipse 26% 20% at 28% 70%, rgba(255,120,60,0.40) 0%, rgba(255,120,60,0) 70%);
+      }
+      #croix { position: absolute; left: 50%; top: 46%; width: 0; height: 0; mix-blend-mode: screen; }
+      #croix .v, #croix .h, #croix .lueur { position: absolute; border-radius: 30px; }
+      #croix .v {
+        left: -22px; top: -430px; width: 44px; height: 860px;
+        background: linear-gradient(180deg, rgba(255,250,235,0) 0%, #fff8e6 18%, #fff 50%, #fff8e6 82%, rgba(255,250,235,0) 100%);
+        box-shadow: 0 0 40px 10px rgba(255,214,140,0.85), 0 0 140px 50px rgba(255,180,90,0.45);
+      }
+      #croix .h {
+        left: -260px; top: -210px; width: 520px; height: 40px;
+        background: linear-gradient(90deg, rgba(255,250,235,0) 0%, #fff8e6 20%, #fff 50%, #fff8e6 80%, rgba(255,250,235,0) 100%);
+        box-shadow: 0 0 40px 10px rgba(255,214,140,0.85), 0 0 140px 50px rgba(255,180,90,0.45);
+      }
+      #croix .lueur {
+        left: -700px; top: -650px; width: 1400px; height: 1400px; border-radius: 50%;
+        background: radial-gradient(circle at 50% 30%, rgba(255,224,160,0.55) 0%, rgba(255,190,100,0.18) 30%, rgba(255,190,100,0) 60%);
+      }
+
+      /* --- lumière --- */
+      #voile {
+        position: absolute; inset: 0; z-index: 5;
+        background:
+          radial-gradient(ellipse 75% 65% at 50% 45%, rgba(7,6,10,0.05) 0%, rgba(7,6,10,0.45) 70%, rgba(7,6,10,0.85) 100%),
+          linear-gradient(180deg, rgba(60,32,6,0.22) 0%, rgba(7,6,10,0.40) 100%);
+      }
+      #rayons { position: absolute; inset: 0; z-index: 6; overflow: hidden; mix-blend-mode: screen; }
+      #rayons .faisceaux {
+        position: absolute; left: 50%; top: -1420px; width: 2600px; height: 2600px; margin-left: -1300px;
+        background: repeating-conic-gradient(from 0deg at 50% 50%,
+          rgba(255,226,160,0.00) 0deg, rgba(255,226,160,0.22) 4deg, rgba(255,226,160,0.00) 9deg, rgba(255,226,160,0.00) 17deg);
+        -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 0%, rgba(0,0,0,0.85) 30%, transparent 72%);
+                mask-image: radial-gradient(circle at 50% 50%, #000 0%, rgba(0,0,0,0.85) 30%, transparent 72%);
+      }
+      #halo {
+        position: absolute; left: 50%; top: -12%; width: 1400px; height: 900px; margin-left: -700px; z-index: 7;
+        background: radial-gradient(ellipse at 50% 30%, rgba(255,236,190,0.55) 0%, rgba(255,214,140,0.18) 35%, transparent 70%);
+        mix-blend-mode: screen;
+      }
+      #poussieres { position: absolute; inset: 0; z-index: 8; mix-blend-mode: screen; }
+      #poussieres i {
+        position: absolute; border-radius: 50%;
+        background: radial-gradient(circle, rgba(255,240,205,0.95) 0%, rgba(255,220,150,0.0) 70%);
+      }
+      #eclat {
+        position: absolute; left: 50%; top: 50%; width: 600px; height: 600px; margin: -300px 0 0 -300px; z-index: 30;
+        border-radius: 50%;
+        background: radial-gradient(circle, #fff 0%, rgba(255,240,200,0.85) 30%, rgba(255,220,150,0) 70%);
+      }
+      #blanc { position: absolute; inset: 0; z-index: 40; background: radial-gradient(circle at 50% 50%, #fff 0%, #fff6e2 60%, #ffe7b8 100%); }
+
+      /* --- textes (zone titre sûre : 80 %) --- */
+      .bloc { z-index: 20; }
+      .bloc .centre {
+        position: absolute; left: 10%; right: 10%; top: 10%; bottom: 10%;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+      }
+      #accroche-texte {
+        font-weight: 900; font-size: 104px; line-height: 1.04; letter-spacing: -0.02em;
+        text-transform: uppercase; color: var(--ink); text-wrap: balance;
+        text-shadow: 0 4px 18px rgba(0,0,0,0.75), 0 0 60px rgba(0,0,0,0.45);
+      }
+      #accroche-texte .mot { display: inline-block; margin: 0 0.16em; }
+      #accroche-texte .fort { color: var(--accent); }
+      #verset-texte {
+        font-family: "Cinzel", serif; font-weight: 600; font-size: 62px; line-height: 1.25; color: var(--ink);
+        max-width: 1380px; text-wrap: balance; text-shadow: 0 3px 16px rgba(0,0,0,0.8), 0 0 50px rgba(0,0,0,0.5);
+      }
+      #verset-texte .mot { display: inline-block; margin: 0 0.13em; }
+      #verset-trait { width: 220px; height: 3px; background: var(--accent); margin: 34px auto 22px; transform-origin: 50% 50%; }
+      #verset-ref {
+        font-weight: 700; font-size: 30px; letter-spacing: 0.32em; text-transform: uppercase; color: var(--accent);
+      }
+      #titre-logo { height: 190px; margin-bottom: 28px; object-fit: contain; filter: drop-shadow(0 0 28px rgba(255,226,160,0.55)); }
+      #titre-surtitre {
+        font-weight: 700; font-size: 30px; letter-spacing: 0.34em; text-transform: uppercase; color: var(--accent);
+        margin-bottom: 22px;
+      }
+      #titre-texte {
+        font-weight: 800; font-size: 82px; line-height: 1.08; letter-spacing: -0.01em; color: var(--ink);
+        max-width: 1400px; text-wrap: balance; text-shadow: 0 4px 18px rgba(0,0,0,0.8), 0 0 50px rgba(0,0,0,0.5);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="8" data-width="1920" data-height="1080">
+
+      <!-- plans de fond -->
+      <div id="plan1" class="clip plan" data-start="0" data-duration="3.3" data-track-index="0" style="z-index:1">
+        <div class="kb" id="plan1-kb"><img src="assets/section/plan1.jpg" alt="" /></div>
+      </div>
+      <div id="plan2" class="clip plan" data-start="2.9" data-duration="2.9" data-track-index="1" style="z-index:2">
+        <div class="kb" id="plan2-kb"><img src="assets/section/plan2.jpg" alt="" /></div>
+      </div>
+      <div id="plan3" class="clip plan" data-start="5.4" data-duration="2.6" data-track-index="2" style="z-index:3">
+        <div class="kb" id="plan3-kb"><img src="assets/section/plan3.jpg" alt="" /></div>
+      </div>
+
+      <div id="fond-video" style="position:absolute;inset:0;z-index:1">
+        <video id="fond-video-media" class="clip" src="assets/section/fond.mp4" data-start="0" data-duration="8" muted playsinline data-track-index="14"></video>
+        <div class="teinte"></div>
+      </div>
+      <div id="graphique" class="clip" data-start="0" data-duration="8" data-track-index="15" style="z-index:1">
+        <div class="ciel" id="ciel"></div>
+        <div class="ciel2" id="ciel2"></div>
+        <div id="croix"><div class="lueur" id="croix-lueur"></div><div class="v" id="croix-v"></div><div class="h" id="croix-h"></div></div>
+      </div>
+
+      <!-- lumière -->
+      <div id="voile" class="clip" data-start="0" data-duration="8" data-track-index="3"></div>
+      <div id="rayons" class="clip" data-start="0" data-duration="8" data-track-index="4"><div class="faisceaux" id="faisceaux"></div></div>
+      <div id="halo" class="clip" data-start="0" data-duration="8" data-track-index="5"></div>
+      <div id="poussieres" class="clip" data-start="0" data-duration="8" data-track-index="6"></div>
+
+      <!-- textes -->
+      <div id="accroche" class="clip bloc" data-start="0.4" data-duration="3.0" data-track-index="7">
+        <div class="centre"><div id="accroche-texte"></div></div>
+      </div>
+      <div id="verset" class="clip bloc" data-start="3.4" data-duration="2.55" data-track-index="8">
+        <div class="centre">
+          <div id="verset-texte"></div>
+          <div id="verset-trait"></div>
+          <div id="verset-ref" data-var-text="verset_ref">Romains 8:30</div>
+        </div>
+      </div>
+      <div id="titre" class="clip bloc" data-start="5.9" data-duration="2.1" data-track-index="9">
+        <div class="centre">
+          <img id="titre-logo" src="assets/section/logo.png" alt="" />
+          <div id="titre-surtitre" data-var-text="surtitre">CPJ 2026</div>
+          <div id="titre-texte" data-var-text="titre">Les appels de Dieu dans Romains</div>
+        </div>
+      </div>
+
+      <!-- éclat d'ouverture et montée au blanc -->
+      <div id="eclat-clip" class="clip" data-start="0" data-duration="0.9" data-track-index="10" style="position:absolute;inset:0;z-index:30">
+        <div id="eclat"></div>
+      </div>
+      <div id="blanc-clip" class="clip" data-start="7.55" data-duration="0.45" data-track-index="11" style="position:absolute;inset:0;z-index:40">
+        <div id="blanc"></div>
+      </div>
+
+      <audio id="musique" class="clip" src="assets/section/musique.m4a" data-start="0" data-duration="8" data-volume="1" data-track-index="12"></audio>
+    </div>
+
+    <script>
+      (function () {
+        const v = (window.__hyperframes && window.__hyperframes.getVariables) ? window.__hyperframes.getVariables() : {};
+        document.documentElement.style.setProperty("--accent", v.accent || "#F2C46D");
+
+        // --- mots de l'accroche et du verset (le mot fort prend la couleur d'accent) ---
+        const norm = (s) => (s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9']/g, "");
+        function decouper(el, texte, fort) {
+          const f = norm(fort);
+          (texte || "").split(/\s+/).filter(Boolean).forEach((m) => {
+            const s = document.createElement("span");
+            s.className = "mot" + (f && norm(m).includes(f) ? " fort" : "");
+            s.textContent = m;
+            el.appendChild(s);
+          });
+          return el.querySelectorAll(".mot");
+        }
+        const motsAccroche = decouper(document.getElementById("accroche-texte"), v.accroche, v.mot_fort);
+        const motsVerset = decouper(document.getElementById("verset-texte"), v.verset, "");
+        if (!v.avec_logo) document.getElementById("titre-logo").style.display = "none";
+        const fond = v.fond || "graphique";
+        if (fond !== "images") ["plan1-kb", "plan2-kb", "plan3-kb"].forEach((id) => (document.getElementById(id).style.visibility = "hidden"));
+        if (fond !== "video") { document.getElementById("fond-video-media").style.opacity = 0; document.querySelector("#fond-video .teinte").style.opacity = 0; }
+        if (fond !== "graphique") {
+          document.getElementById("graphique").style.background = "transparent";
+          ["ciel", "ciel2", "croix-v", "croix-h", "croix-lueur"].forEach((id) => (document.getElementById(id).style.display = "none"));
+        }
+        if (fond === "graphique") { document.getElementById("graphique").style.zIndex = 4; document.getElementById("voile").style.opacity = 0.55; }
+
+        // --- poussières de lumière : positions tirées d'un générateur à graine (rendu identique) ---
+        let graine = 7;
+        const alea = () => { graine = (graine * 1664525 + 1013904223) % 4294967296; return graine / 4294967296; };
+        const poussieres = document.getElementById("poussieres");
+        const grains = [];
+        for (let i = 0; i < 46; i++) {
+          const g = document.createElement("i");
+          const t = 4 + alea() * 14;
+          g.style.width = g.style.height = t + "px";
+          g.style.left = (alea() * 100) + "%";
+          g.style.top = (alea() * 100) + "%";
+          g.style.opacity = 0.25 + alea() * 0.6;
+          poussieres.appendChild(g);
+          grains.push({ el: g, dy: -(40 + alea() * 120), dx: (alea() - 0.5) * 60 });
+        }
+
+        const tl = gsap.timeline({ paused: true });
+
+        // plans : léger zoom arrière / dérive (le plan 1 entre derrière l'éclat)
+        tl.fromTo("#plan1-kb", { scale: 1.18, x: -30 }, { scale: 1.04, x: 20, duration: 3.3, ease: "none" }, 0);
+        tl.fromTo("#plan2-kb", { scale: 1.04, x: 40 }, { scale: 1.14, x: -20, duration: 2.9, ease: "none" }, 2.9);
+        tl.fromTo("#plan3-kb", { scale: 1.2 }, { scale: 1.06, duration: 2.6, ease: "none" }, 5.4);
+        tl.fromTo("#plan2-kb", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.inOut" }, 2.9);
+        tl.fromTo("#plan3-kb", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.inOut" }, 5.4);
+
+        // lumière continue : rotation lente des faisceaux, respiration du halo
+        tl.fromTo("#faisceaux", { rotation: -7 }, { rotation: 7, duration: 8, ease: "none" }, 0);
+        tl.fromTo("#halo", { opacity: 0.0, scale: 0.8 }, { opacity: 1, scale: 1.0, duration: 1.2, ease: "power2.out" }, 0.1);
+        tl.fromTo("#halo", { opacity: 1 }, { opacity: 0.55, duration: 2.0, ease: "power2.inOut", immediateRender: false }, 3.2);
+        tl.fromTo("#halo", { opacity: 0.55 }, { opacity: 1, duration: 1.6, ease: "power2.inOut", immediateRender: false }, 5.6);
+        grains.forEach((p) => tl.fromTo(p.el, { x: 0, y: 0 }, { x: p.dx, y: p.dy, duration: 8, ease: "none" }, 0));
+
+        // motion design : le ciel tourne et dérive, la croix naît de l'éclat puis s'efface derrière les textes
+        tl.fromTo("#ciel", { rotation: -4, scale: 1.0 }, { rotation: 6, scale: 1.12, duration: 8, ease: "none" }, 0);
+        tl.fromTo("#ciel2", { rotation: 8, x: -60 }, { rotation: -6, x: 80, duration: 8, ease: "none" }, 0);
+        tl.fromTo("#croix-v", { scaleY: 0, opacity: 0 }, { scaleY: 1, opacity: 1, duration: 0.7, ease: "expo.out" }, 0.05);
+        tl.fromTo("#croix-h", { scaleX: 0, opacity: 0 }, { scaleX: 1, opacity: 1, duration: 0.7, ease: "expo.out" }, 0.25);
+        tl.fromTo("#croix-lueur", { scale: 0.3, opacity: 0 }, { scale: 1, opacity: 1, duration: 1.0, ease: "power2.out" }, 0.05);
+        tl.fromTo("#croix", { opacity: 1, scale: 1 }, { opacity: 0.28, scale: 1.25, duration: 0.6, ease: "power2.inOut" }, 0.55);
+        tl.fromTo("#croix", { opacity: 0.28, scale: 1.25 }, { opacity: 0.5, scale: 1.0, duration: 0.8, ease: "power2.out", immediateRender: false }, 5.9);
+
+        // éclat d'ouverture
+        tl.fromTo("#eclat", { scale: 0.1, opacity: 1 }, { scale: 4.2, opacity: 0, duration: 0.85, ease: "power3.out" }, 0);
+
+        // accroche : mot par mot, flou → net, puis sortie floue
+        tl.fromTo(motsAccroche, { opacity: 0, filter: "blur(10px)", y: 0 },
+          { opacity: 1, filter: "blur(0px)", duration: 0.22, stagger: 0.11, ease: "power3.out" }, 0.45);
+        tl.fromTo("#accroche-texte", { opacity: 1, filter: "blur(0px)" },
+          { opacity: 0, filter: "blur(10px)", duration: 0.2, ease: "power3.in" }, 3.18);
+
+        // verset : trait doré, mots qui s'éclaircissent, référence
+        tl.fromTo("#verset-trait", { scaleX: 0 }, { scaleX: 1, duration: 0.5, ease: "expo.out" }, 3.45);
+        tl.fromTo(motsVerset, { opacity: 0, color: "#c9b48a", filter: "blur(6px)" },
+          { opacity: 1, color: "#ffffff", filter: "blur(0px)", duration: 0.2, stagger: 0.07, ease: "power2.out" }, 3.5);
+        tl.fromTo("#verset-ref", { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.6, ease: "expo.out" }, 3.95);
+        tl.fromTo(["#verset-texte", "#verset-trait", "#verset-ref"], { opacity: 1, filter: "blur(0px)" },
+          { opacity: 0, filter: "blur(8px)", duration: 0.18, ease: "power3.in" }, 5.75);
+
+        // titre du chapitre
+        tl.fromTo("#titre-logo", { opacity: 0, scale: 0.9 }, { opacity: 1, scale: 1, duration: 0.4, ease: "expo.out" }, 5.92);
+        tl.fromTo("#titre-surtitre", { opacity: 0, scale: 1.12 }, { opacity: 1, scale: 1, duration: 0.5, ease: "expo.out" }, 5.95);
+        tl.fromTo("#titre-texte", { opacity: 0, filter: "blur(10px)" }, { opacity: 1, filter: "blur(0px)", duration: 0.3, ease: "power3.out" }, 6.05);
+
+        // montée au blanc (raccord : l'enseignement repart du blanc)
+        tl.fromTo("#blanc", { opacity: 0 }, { opacity: 1, duration: 0.4, ease: "power2.in" }, 7.56);
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+        tl.seek(0);
+      })();
+    </script>
+  </body>
+</html>

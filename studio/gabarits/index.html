@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Intro CMCI Belgique — 12 s</title>
+<!--
+  Projet HyperFrames : intro de 12 secondes, 1920x1080.
+  Structure attendue :
+    index.html
+    assets/logo.png      (logo détouré, fourni)
+    assets/bg.mp4        (OPTIONNEL : fond généré par IA, voir bloc commenté plus bas)
+    assets/music.mp3     (OPTIONNEL : musique)
+  Commandes :  npx hyperframes lint | validate | preview | render
+-->
+<style>
+  html, body { margin: 0; background: #000; }
+  #stage { position: relative; width: 1920px; height: 1080px; overflow: hidden;
+           background: radial-gradient(ellipse at 50% 40%, #12306a 0%, #0a1d44 42%, #030a1c 100%);
+           font-family: "Palatino Linotype", Palatino, Georgia, "Times New Roman", serif; }
+  .clip { position: absolute; inset: 0; }
+
+  /* --- lumière d'ambiance --- */
+  #rays { left: 50%; top: 40%; width: 2600px; height: 2600px; inset: auto; margin: -1300px 0 0 -1300px;
+          background: repeating-conic-gradient(from 0deg, rgba(255,215,120,.13) 0deg 5deg, transparent 5deg 16deg);
+          -webkit-mask-image: radial-gradient(circle, #000 0, transparent 58%);
+          mask-image: radial-gradient(circle, #000 0, transparent 58%); opacity: 0; z-index: 2; }
+  #dust { z-index: 3; pointer-events: none; }
+  .dot { position: absolute; top: 0; border-radius: 50%; opacity: 0;
+         background: radial-gradient(circle, #fff2bf 0%, #e2b255 45%, rgba(226,178,85,0) 70%); }
+
+  /* --- logo : 1024x1024 découpé en calques --- */
+  #logo { z-index: 5; }
+  #lg { position: absolute; left: 50%; top: 50%; width: 1024px; height: 1024px; margin: -512px 0 0 -512px; }
+  #halo { position: absolute; left: 5px; top: -8px; width: 1000px; height: 1000px; opacity: 0;
+          background: radial-gradient(circle, rgba(255,214,128,.60) 0, rgba(255,214,128,.20) 36%, transparent 62%); }
+  .part { position: absolute; inset: 0; }
+  .ly { position: absolute; inset: 0; background: url("assets/logo.png") 0 0 / 1024px 1024px no-repeat; }
+
+  /* globe + croix + CMCI + Bible */
+  #ly-globe { clip-path: circle(277px at 505px 492px); }
+
+  /* croissant doré + texte en arc (tout sauf globe, colombe, drapeau) : révélé en balayage circulaire */
+  #ly-arc { --a: 0deg;
+    -webkit-mask-image:
+      radial-gradient(circle 277px at 505px 492px, transparent 276px, #000 277px),
+      conic-gradient(from 105deg at 472px 532px, #000 0deg, #000 calc(var(--a) - 12deg), transparent var(--a), transparent 360deg);
+    -webkit-mask-composite: source-in;
+    mask-image:
+      radial-gradient(circle 277px at 505px 492px, transparent 276px, #000 277px),
+      conic-gradient(from 105deg at 472px 532px, #000 0deg, #000 calc(var(--a) - 12deg), transparent var(--a), transparent 360deg);
+    mask-composite: intersect;
+    clip-path: polygon(0 0, 722px 0, 722px 362px, 842px 362px, 842px 0, 1024px 0,
+                       1024px 618px, 744px 618px, 744px 718px, 1024px 718px, 1024px 1024px, 0 1024px); }
+
+  #ly-dove { clip-path: inset(212px 182px 662px 722px); }
+  #ly-flag { clip-path: inset(618px 98px 306px 744px); }
+
+  /* éclat sur la croix */
+  #cross { position: absolute; inset: 0; opacity: 0; mix-blend-mode: screen;
+    background: linear-gradient(#ffffff, #bfe2ff);
+    clip-path: polygon(458px 253px, 503px 253px, 503px 328px, 587px 328px, 587px 372px, 503px 372px,
+                       503px 445px, 458px 445px, 458px 372px, 372px 372px, 372px 328px, 458px 328px); }
+
+  /* reflet qui traverse le logo (limité à la forme du logo) */
+  #shine { position: absolute; inset: 0; overflow: hidden;
+    -webkit-mask: url("assets/logo.png") 0 0 / 1024px 1024px no-repeat;
+    mask: url("assets/logo.png") 0 0 / 1024px 1024px no-repeat; }
+  #band { position: absolute; top: -120px; left: 0; width: 170px; height: 1264px; opacity: .6;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,.95), transparent);
+    transform: translateX(-400px) skewX(-18deg); }
+
+  /* --- titres --- */
+  #titles { z-index: 6; }
+  #t1 { position: absolute; left: 0; right: 0; top: 760px; text-align: center; color: #fff;
+        font-size: 120px; letter-spacing: .06em; text-shadow: 0 6px 30px rgba(0,0,0,.45); }
+  #t1 span { display: inline-block; opacity: 0; }
+  #rule { position: absolute; left: 50%; top: 915px; width: 460px; height: 3px; margin-left: -230px; opacity: 0;
+          background: linear-gradient(90deg, transparent, #e2b255, transparent); transform: scaleX(0); }
+  #t2 { position: absolute; left: 0; right: 0; top: 945px; text-align: center; color: #e2b255; opacity: 0;
+        font-size: 44px; letter-spacing: .9em; padding-left: .9em; }
+
+  #fade { z-index: 9; background: #000; opacity: 0; }
+</style>
+</head>
+<body>
+
+<div id="stage" data-composition-id="main" data-start="0" data-duration="12" data-width="1920" data-height="1080">
+
+  <!-- FOND IA OPTIONNEL (clip de 12 s généré par IA, sans logo ni texte) — décommente si tu as assets/bg.mp4
+  <video id="aibg" class="clip" src="assets/bg.mp4" data-start="0" data-duration="12" data-track-index="1"
+         muted playsinline style="object-fit:cover; opacity:.55; z-index:1"></video>
+  -->
+
+  <div id="rays" class="clip" data-start="0" data-duration="12" data-track-index="2"></div>
+  <div id="dust" class="clip" data-start="0" data-duration="12" data-track-index="3"></div>
+
+  <div id="logo" class="clip" data-start="0" data-duration="12" data-track-index="4">
+    <div id="lg">
+      <div id="halo"></div>
+      <div class="part" id="p-arc"><div class="ly" id="ly-arc"></div></div>
+      <div class="part" id="p-globe"><div class="ly" id="ly-globe"></div></div>
+      <div class="part" id="p-flag"><div class="ly" id="ly-flag"></div></div>
+      <div class="part" id="p-dove"><div class="ly" id="ly-dove"></div></div>
+      <div id="cross"></div>
+      <div id="shine"><div id="band"></div></div>
+    </div>
+  </div>
+
+  <div id="titles" class="clip" data-start="0" data-duration="12" data-track-index="5">
+    <div id="t1"></div>
+    <div id="rule"></div>
+    <div id="t2"></div>
+  </div>
+
+  <!-- MUSIQUE OPTIONNELLE — décommente si tu as assets/music.mp3
+  <audio id="music" src="assets/music.mp3" data-start="0" data-duration="12" data-track-index="9" data-volume="0.8"></audio>
+  -->
+
+  <div id="fade" class="clip" data-start="0" data-duration="12" data-track-index="6"></div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<script>
+  // ====== À PERSONNALISER ======
+  var TITLE    = "Bienvenue";
+  var SUBTITLE = "CMCI BELGIQUE";
+  // =============================
+
+  // Générateur pseudo-aléatoire à graine : rendu identique à chaque export
+  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0;
+    var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+  var rand = rng(1234);
+
+  // Poussière dorée
+  var dust = document.getElementById("dust"), dots = [];
+  for (var i = 0; i < 28; i++) {
+    var d = document.createElement("div"); d.className = "dot";
+    var s = 6 + rand() * 14;
+    d.style.width = d.style.height = s + "px";
+    d.style.left = Math.round(rand() * 1900) + "px";
+    d.style.top = Math.round(1000 + rand() * 150) + "px";
+    dust.appendChild(d); dots.push({ el: d, rise: 700 + rand() * 600, delay: rand() * 5, op: .35 + rand() * .55 });
+  }
+
+  // Titre lettre par lettre
+  var t1 = document.getElementById("t1");
+  TITLE.split("").forEach(function (ch) {
+    var sp = document.createElement("span"); sp.textContent = ch === " " ? "\u00A0" : ch; t1.appendChild(sp);
+  });
+  document.getElementById("t2").textContent = SUBTITLE;
+
+  window.__timelines = window.__timelines || {};
+  var tl = gsap.timeline({ paused: true });
+
+  // Ambiance (0 → 12 s)
+  tl.fromTo("#rays", { opacity: 0, rotation: 0 }, { opacity: 1, rotation: 50, duration: 12, ease: "none" }, 0);
+  dots.forEach(function (p) {
+    tl.fromTo(p.el, { y: 0 }, { y: -p.rise, duration: 12, ease: "none" }, 0);
+    tl.fromTo(p.el, { opacity: 0 }, { opacity: p.op, duration: 2, ease: "sine.out" }, p.delay);
+    tl.to(p.el, { opacity: 0, duration: 1.6 }, 10.2);
+  });
+
+  // Logo : position de départ
+  tl.set("#lg", { scale: 0.86, transformOrigin: "50% 50%" }, 0);
+
+  // 1) Le globe apparaît (0,4 → 1,7 s)
+  tl.fromTo("#halo", { opacity: 0, scale: 0.4 }, { opacity: 1, scale: 1, duration: 1.6, ease: "power2.out" }, 0.4);
+  tl.fromTo("#p-globe", { opacity: 0, scale: 0.55, rotation: -30, filter: "blur(14px)" },
+    { opacity: 1, scale: 1, rotation: 0, filter: "blur(0px)", duration: 1.3, ease: "power3.out",
+      transformOrigin: "505px 492px" }, 0.4);
+
+  // 2) Le croissant et le texte (Matthieu 28:19) se dessinent autour du globe (1,5 → 3,7 s)
+  tl.fromTo("#p-arc", { opacity: 0 }, { opacity: 1, duration: 0.2 }, 1.5);
+  tl.fromTo("#ly-arc", { "--a": "0deg" }, { "--a": "360deg", duration: 2.2, ease: "power2.inOut" }, 1.5);
+
+  // 3) Le drapeau belge se déploie (3,4 s)
+  tl.fromTo("#p-flag", { opacity: 0, scaleX: 0, skewY: -8 },
+    { opacity: 1, scaleX: 1, skewY: 0, duration: 0.9, ease: "back.out(1.6)", transformOrigin: "744px 668px" }, 3.4);
+
+  // 4) La colombe arrive et s'illumine (3,8 s)
+  tl.fromTo("#p-dove", { opacity: 0, x: -140, y: 140, scale: 0.4, rotation: -25, filter: "drop-shadow(0 0 0px rgba(255,214,120,0))" },
+    { opacity: 1, x: 0, y: 0, scale: 1, rotation: 0, filter: "drop-shadow(0 0 22px rgba(255,214,120,.95))",
+      duration: 1.4, ease: "power3.out", transformOrigin: "780px 290px" }, 3.8);
+  tl.to("#p-dove", { filter: "drop-shadow(0 0 0px rgba(255,214,120,0))", duration: 1, ease: "sine.inOut" }, 5.4);
+
+  // 5) Éclat sur la croix + reflet sur tout le logo (5,0 → 6,8 s)
+  tl.fromTo("#cross", { opacity: 0 }, { opacity: 0.9, duration: 0.35, yoyo: true, repeat: 1, ease: "sine.inOut" }, 5.0);
+  tl.fromTo("#band", { x: -400 }, { x: 1500, duration: 1.4, ease: "power2.inOut" }, 5.4);
+
+  // 6) Le logo se place en haut, le titre arrive (6,4 → 9,4 s)
+  tl.to("#lg", { scale: 0.64, y: -150, duration: 1.2, ease: "power3.inOut" }, 6.4);
+  tl.fromTo("#t1 span", { opacity: 0, y: 50, filter: "blur(10px)" },
+    { opacity: 1, y: 0, filter: "blur(0px)", duration: 0.7, ease: "power3.out", stagger: 0.07 }, 7.0);
+  tl.fromTo("#rule", { opacity: 0, scaleX: 0 }, { opacity: 1, scaleX: 1, duration: 0.8, ease: "power2.out" }, 7.8);
+  tl.fromTo("#t2", { opacity: 0, letterSpacing: "1.4em" }, { opacity: 1, letterSpacing: "0.9em", duration: 1.2, ease: "power2.out" }, 8.2);
+
+  // 7) Fondu vers le noir pour enchaîner avec la vidéo (10,8 → 12 s)
+  tl.to("#fade", { opacity: 1, duration: 1.2, ease: "power1.in" }, 10.8);
+
+  window.__timelines["main"] = tl;
+</script>
+</body>
+</html>

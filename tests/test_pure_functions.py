@@ -4,10 +4,10 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from pipeline import boundaries, themes, transcription, utils, video
-from pipeline.config import Config
-from pipeline.project import Project, for_each
-from pipeline.source import _group_of, list_videos
+from decoupage import boundaries, themes, transcription, utils, video
+from decoupage.config import Config
+from decoupage.project import Project, for_each
+from decoupage.source import _group_of, list_videos
 
 
 # ------------------------- utils -------------------------
@@ -241,3 +241,29 @@ def test_group_of_and_list_videos(tmp_path):
     assert [v.name for v in vids] == ["1 - a.mp4", "2 - b.mp4", "seule.mp4"]      # triées, sans sections_video ni .txt
     assert _group_of(data / "Ma playlist" / "1 - a.mp4", data) == "Ma playlist"
     assert _group_of(data / "seule.mp4", data) is None
+
+
+def test_jour_depuis_nom():
+    from montage.textes import jour_depuis_nom
+    assert jour_depuis_nom("JOUR 3 ｜ CROISADE DE PRIÈRE ET DE JEÛNE 2026") == "Jour 3"
+    assert jour_depuis_nom("", "cpj2026-day1") == "Day 1"
+    assert jour_depuis_nom("bonjour-a-tous") == ""
+
+
+def test_appliquer_etats_youtube():
+    from montage.publication import appliquer_etats
+    man = {"1": {"youtube_id": "a", "etat": None}, "2": {"youtube_id": "b"}, "3": {"film": "x.mp4"}, "video": "z"}
+    assert appliquer_etats(man, {"a": {"privacyStatus": "public"}})
+    assert man["1"]["etat"] == "public" and man["2"]["etat"] == "supprimée ou introuvable" and "etat" not in man["3"]
+    assert not appliquer_etats(man, {"a": {"privacyStatus": "public"}})
+
+
+def test_remplacer_video_garde_le_reste():
+    import yaml
+    from montage.textes import remplacer_video
+    t = '# entête\nvideo:\n  evenement: "CPJ 2026"\n  jour: "Day 1"\n  orateur: ""        # crédits\n\nchapitres:\n  1:\n    titre: "A"\n'
+    n = remplacer_video(t, {"jour": "Jour 3", "orateur": "T. A."})
+    d = yaml.safe_load(n)
+    assert d["video"] == {"evenement": "CPJ 2026", "jour": "Jour 3", "orateur": "T. A."}
+    assert d["chapitres"][1]["titre"] == "A" and n.startswith("# entête")
+    assert yaml.safe_load(remplacer_video("", {"evenement": "X"}))["video"] == {"evenement": "X"}

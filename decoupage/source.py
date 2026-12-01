@@ -50,6 +50,11 @@ def prepare_audio(cfg, project):
     """Extrait l'audio mono 16 kHz si la transcription en a besoin."""
     if cfg.RUN_TRANSCRIBE and not cfg.TRANSCRIPT_FILE and not project.transcript_json.exists() or "audio" in cfg.FORCE:
         if project.source != project.audio and (not project.audio.exists() or "audio" in cfg.FORCE):
+            pistes = run(["ffprobe", "-v", "error", "-select_streams", "a", "-show_entries", "stream=index",
+                          "-of", "csv=p=0", project.source]).stdout
+            if not pistes.strip():
+                raise RuntimeError(f"Aucune piste audio dans « {Path(project.source).name} » : la vidéo est muette, "
+                                   "impossible de la transcrire. Réenregistrez-la avec le son.")
             print("Extraction audio (mono, 16 kHz)...")
             run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", project.source, "-vn", "-ac", "1", "-ar", "16000",
                  "-c:a", "pcm_s16le", project.audio])

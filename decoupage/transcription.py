@@ -6,9 +6,10 @@ import re
 import sys
 from pathlib import Path
 
+from . import progression as prog
 from .environment import free_gpu
 from .project import for_each
-from .utils import fmt_time, load_json, pip_install, quiet_hf_downloads, save_json
+from .utils import empecher_veille, fmt_time, load_json, pip_install, quiet_hf_downloads, save_json
 
 
 # ------------------------- import .vtt / .srt ------------------------------
@@ -97,6 +98,7 @@ def _whisper_pass(audio, duration, model_name, device, compute, cfg, env):
                 if step > 0:
                     bar.update(step)
                     done += step
+                    prog.avance(done, int(duration), f"{fmt_time(done)} / {fmt_time(duration)}")
             bar.update(bar.total - done)           # fin de parole/silence final ignoré par le VAD : on complète la barre
         lang = info.language
     finally:
@@ -150,6 +152,22 @@ def clean_segments(segs):
 
 
 # ------------------------- étape 4 : transcription d'un projet ------------------
+def srt_horloge(t):
+    ms = int(round(t * 1000))
+    return f"{ms // 3600000:02d}:{ms // 60000 % 60:02d}:{ms // 1000 % 60:02d},{ms % 1000:03d}"
+
+
+def exporter_transcription(project):
+    """transcription.srt (un sous-titre par segment) et transcription.txt (texte brut horodaté), si absents."""
+    units = project.units
+    srt, txt = project.dir / "transcription.srt", project.dir / "transcription.txt"
+    if not srt.exists():
+        srt.write_text("\n".join(f"{i}\n{srt_horloge(u['start'])} --> {srt_horloge(u['end'])}\n{u['text']}\n"
+                                 for i, u in enumerate(units, 1)), encoding="utf-8")
+    if not txt.exists():
+        txt.write_text("\n".join(f"[{fmt_time(u['start'])}] {u['text']}" for u in units) + "\n", encoding="utf-8")
+
+
 def transcribe_project(cfg, env, project):
     """Priorité : transcript.json en cache -> import TRANSCRIPT_FILE (.vtt/.srt) -> faster-whisper."""
     if cfg.RUN_TRANSCRIBE:
@@ -160,6 +178,8 @@ def transcribe_project(cfg, env, project):
             save_json(project.transcript_json, {"meta": {"origin": "vtt", "duration": project.duration, "language": cfg.LANGUAGE},
                                                 "units": units})
         else:
+            prog.etape("transcription", n=int(project.duration or 0))
+            prog.info(whisper=env.whisper_model or cfg.WHISPER_MODEL)
             segs, lang, used_model = run_whisper(project.audio, project.duration, cfg, env)
             units = clean_segments(segs)
             save_json(project.transcript_json, {"meta": {"origin": "whisper", "whisper_model": used_model,
@@ -174,6 +194,8 @@ def transcribe_project(cfg, env, project):
     if cfg.WORD_TIMESTAMPS and meta.get("origin") == "whisper" and not any("words" in u for u in units):
         print("Transcription en cache sans horodatage par mot (modèle %s) : FORCE = {'transcribe'} pour la refaire "
               "avec le modèle et le glossaire actuels." % meta.get("whisper_model"))
+    exporter_transcription(project)
+    prog.fin_etape()
     nwords = sum(len(u["text"].split()) for u in units)
     print(f"{len(units)} segments, {nwords} mots | origine : {meta.get('origin')} | langue : {meta.get('language')}")
     for u in units[:5]:
@@ -182,4 +204,5 @@ def transcribe_project(cfg, env, project):
 
 def transcribe(cfg, env, projects):
     """Étape 4 : transcrit chaque vidéo (ou réutilise le cache) ; remplit `project.units`."""
-    for_each(projects, "transcription", lambda p: transcribe_project(cfg, env, p))
+    with empecher_veille("transcription Whisper"):
+        for_each(projects, "transcription", lambda p: transcribe_project(cfg, env, p))

@@ -16,9 +16,9 @@ import argparse
 import sys
 from pathlib import Path
 
-# La logique de téléchargement est partagée avec le notebook : voir pipeline/download.py
+# La logique de téléchargement est partagée avec le notebook : voir decoupage/download.py
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from pipeline.download import download_url  # noqa: E402
+from decoupage.download import download_url  # noqa: E402
 
 # Dossier de sortie par défaut : data/ à la racine du projet (indépendant du dossier de lancement).
 DEFAULT_OUT_DIR = Path(__file__).resolve().parent.parent / "data"

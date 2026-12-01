@@ -5,10 +5,11 @@ import re
 
 import numpy as np
 
+from . import progression as prog
 from .boundaries import embed_texts, initial_sections
 from .llm import LLMClient
 from .project import for_each
-from .utils import fmt_clock, fmt_time, load_json, save_json, to_roman
+from .utils import empecher_veille, fmt_clock, fmt_time, load_json, save_json, to_roman
 
 
 # ------------------------- prompt et lecture de la réponse -----------------
@@ -34,11 +35,13 @@ TRANSCRIPTION (reconnaissance vocale automatique, avec d'éventuelles erreurs) :
 >>>
 
 Rends un objet JSON avec exactement ces clés :
-- "theme" : UNE phrase complète et compréhensible (10 à 22 mots), en {cfg.OUTPUT_LANGUAGE}, qui énonce l'idée centrale de la section. Pas de liste de mots-clés, pas de titre télégraphique, pas de numérotation.
-- "titre_court" : titre de chapitre YouTube en {cfg.OUTPUT_LANGUAGE}, {cfg.CHAPTER_TITLE_MAX} caractères maximum, concret et propre à CETTE section (ce qui la distingue des autres sections), sans numérotation, sans guillemets, sans point final.
+- "theme" : UNE phrase complète et compréhensible (10 à 18 mots, pas plus), en {cfg.OUTPUT_LANGUAGE}, qui énonce l'idée centrale de la section. Pas de liste de mots-clés, pas de titre télégraphique, pas de numérotation.
+- "titre_court" : titre de chapitre YouTube en {cfg.OUTPUT_LANGUAGE}, {cfg.CHAPTER_TITLE_MAX - 5} caractères maximum (compte-les : un titre plus long est coupé), concret et propre à CETTE section (ce qui la distingue des autres sections), sans numérotation, sans guillemets, sans point final.
 - "description" : résumé en {cfg.OUTPUT_LANGUAGE} de 3 à 5 phrases : idées principales, arguments, exemples et références (textes, personnes, chiffres) effectivement cités. N'invente rien qui ne soit pas dans le texte.
 {suite}
 
+Texte brut dans tous les champs : aucun Markdown (ni **, ni *, ni #), aucun emoji ; majuscule au premier mot, aux noms
+propres et aux noms divins (Dieu, Jésus, Christ, Saint-Esprit), nulle part ailleurs.
 Réponds UNIQUEMENT avec l'objet JSON."""
 
 
@@ -111,7 +114,9 @@ def describe_section(units, sec, ctx_titles, k, n, cfg, env, llm):
 # ------------------------- assemblage des sections ---------------------------
 def assemble_sections(units, raw, cfg, env, llm):
     results = []
+    prog.etape("themes", n=len(raw))
     for idx, s in enumerate(raw, 1):
+        prog.avance(idx - 1, len(raw), f"section {idx}/{len(raw)}", force=True)
         themes = [r["theme"] for r in results]
         d = describe_section(units, s, themes, idx, len(raw), cfg, env, llm)
         prev = results[-1] if results else None
@@ -184,16 +189,23 @@ def build_sections(cfg, env, projects):
         units = project.units
         sections = []
         if cfg.RUN_THEMES and not (project.sections_json.exists() and "themes" not in cfg.FORCE):
+            prog.etape("vecteurs")
+            prog.info(vecteurs=cfg.EMBED_MODEL)
             raw = initial_sections(units, cfg, env)
+            prog.fin_etape(sections=len(raw))
             print(f"{len(raw)} sections initiales (durées : {[round((s['end'] - s['start']) / 60, 1) for s in raw]} min)")
             if not loaded:
                 llm.init()
                 loaded.append(True)
+            prog.info(modele=cfg.LLM_MODEL if llm.mode == "openai" else llm.mode, contexte=getattr(cfg, "LLM_NUM_CTX", None))
             sections = assemble_sections(units, raw, cfg, env, llm)
+            prog.fin_etape(sections=len(sections))
             save_json(project.sections_json, {"source": project.source.name, "duration": project.duration,
                                               "params": {"min": cfg.MIN_SECTION_SEC, "target": cfg.TARGET_SECTION_SEC,
                                                          "max": cfg.MAX_SECTION_SEC, "embed_model": cfg.EMBED_MODEL,
-                                                         "llm": llm.mode},
+                                                         "llm": llm.mode,
+                                                         "llm_modele": cfg.LLM_MODEL if llm.mode == "openai" else "",
+                                                         "llm_tokens": getattr(llm, "tokens_total", 0)},
                                               "sections": [{k: v for k, v in r.items()} for r in sections]})
             project.plan_txt.write_text(build_plan(sections, project.long_fmt), encoding="utf-8")
         elif project.sections_json.exists():
@@ -206,7 +218,8 @@ def build_sections(cfg, env, projects):
             print(f"Plan enregistré : {project.plan_txt}")
 
     try:
-        for_each(projects, "sections et thèmes", one)
+        with empecher_veille("sections et thèmes"):
+            for_each(projects, "sections et thèmes", one)
     finally:
         if loaded:
             llm.free()

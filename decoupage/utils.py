@@ -12,6 +12,69 @@ from pathlib import Path
 VIDEO_EXTS = (".mp4", ".mkv", ".mov", ".m4v", ".webm", ".avi")
 
 
+def reglages_cli(cls, paires):
+    """« CLE=VALEUR » (option --reglage) → {CLE: valeur} typée d'après la valeur par défaut du dataclass `cls`."""
+    import dataclasses
+    champs = {f.name: f for f in dataclasses.fields(cls)}
+    out = {}
+    for paire in paires or []:
+        cle, _, texte = paire.partition("=")
+        cle = cle.strip()
+        if cle not in champs:
+            raise ValueError(f"réglage inconnu : {cle}")
+        f = champs[cle]
+        defaut = f.default if f.default is not dataclasses.MISSING else (
+            f.default_factory() if f.default_factory is not dataclasses.MISSING else "")
+        texte = texte.strip()
+        if isinstance(defaut, bool):
+            v = texte.lower() in ("1", "true", "vrai", "oui", "yes")
+        elif isinstance(defaut, int):
+            v = int(float(texte))
+        elif isinstance(defaut, float):
+            v = float(texte)
+        elif isinstance(defaut, (set, list)):
+            morceaux = [m.strip() for m in texte.split(",") if m.strip()]
+            if isinstance(defaut, list) and all(re.fullmatch(r"\d+(-\d+)?", m) for m in morceaux):
+                v = []
+                for m in morceaux:                      # « 1-4,7 » → [1, 2, 3, 4, 7]
+                    a, _, b = m.partition("-")
+                    v += list(range(int(a), int(b or a) + 1))
+            else:
+                v = type(defaut)(morceaux)
+        else:
+            v = texte
+        out[cle] = v
+    return out
+
+
+class empecher_veille:
+    """`with empecher_veille("montage") :` le PC ne se met pas en veille, même écran rabattu, tant que le bloc tourne.
+
+    Verrou systemd-inhibit (veille, inactivité, capot), levé à la sortie du bloc ou si le processus meurt.
+    Sans effet hors Linux / systemd (Colab, Windows, macOS).
+    """
+
+    def __init__(self, pourquoi="calcul long"):
+        self.pourquoi, self.proc = pourquoi, None
+
+    def __enter__(self):
+        import shutil
+        if shutil.which("systemd-inhibit") and not in_colab():
+            try:
+                self.proc = subprocess.Popen(
+                    ["systemd-inhibit", "--what=sleep:idle:handle-lid-switch", "--who=socialMediaContents",
+                     f"--why={self.pourquoi}", "--mode=block", "sh", "-c", f"while kill -0 {os.getpid()} 2>/dev/null; do sleep 30; done"],
+                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            except OSError:
+                self.proc = None
+        return self
+
+    def __exit__(self, *exc):
+        if self.proc and self.proc.poll() is None:
+            self.proc.terminate()
+        return False
+
+
 def in_colab():
     return "google.colab" in sys.modules
 

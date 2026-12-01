@@ -99,4 +99,7 @@ def cut_video(cfg, env, projects):
     """Étape 7 : chapitres YouTube, un fichier vidéo par section, copie avec chapitres intégrés (par vidéo)."""
     if not cfg.RUN_VIDEO:
         return
+    from . import progression as prog
+    prog.etape("video")
     for_each(projects, "découpage vidéo", lambda p: cut_project(cfg, p))
+    prog.fin_etape()

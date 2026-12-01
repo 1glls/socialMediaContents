@@ -29,7 +29,10 @@ def export_full_text(cfg, projects):
     """Étape 6 (optionnelle) : écrit `transcription_structuree.md` pour chaque vidéo."""
     if not cfg.EXPORT_FULL_TEXT:
         return
+    from . import progression as prog
+    prog.etape("exports")
     for_each([p for p in projects if p.sections], "texte complet", export_full_text_project)
+    prog.fin_etape()
 
 
 def show_results(cfg, env, projects):

@@ -1,4 +1,4 @@
-"""Réglages du pipeline : une seule classe, les mêmes noms que dans la cellule « Configuration » du notebook.
+"""Réglages du pipeline 1 (découpage) : une seule classe, les mêmes noms que dans la cellule « Configuration » du notebook.
 
 Toute faute de frappe sur un nom de réglage lève une erreur (`Config(TARGET_SECTION_SECS=...)` → TypeError).
 """
@@ -31,7 +31,7 @@ class Config:
     MULTILINGUAL: bool = False
     WHISPER_MODEL: str = "auto"
     WORD_TIMESTAMPS: bool = True
-    INITIAL_PROMPT: str = "Jésus-Christ, Saint-Esprit, CMCI, CMFI, ZTF, convention, jeûne, réveil, repentance."
+    INITIAL_PROMPT: str = "Jésus-Christ, Saint-Esprit, CMCI, CMFI, ZTF, Zacharias Tanee Fomum, Frère Zach, Théodore Andoseh, convention, jeûne, réveil, repentance."
 
     # --- Découpage thématique -------------------------------------------------
     MIN_SECTION_SEC: int = 300
@@ -45,7 +45,7 @@ class Config:
     # --- Rédaction des thèmes et descriptions (LLM) --------------------------
     LLM_BACKEND: str = "auto"
     OUTPUT_LANGUAGE: str = "français"
-    GLOSSARY: str = "Jésus-Christ, Saint-Esprit, CMCI, CMFI"
+    GLOSSARY: str = "Jésus-Christ, Saint-Esprit, CMCI, CMFI, ZTF, Zacharias Tanee Fomum (Frère Zach)"
     CHAPTER_TITLE_MAX: int = 50
     MERGE_CONTINUING: bool = True
     THEME_SIM_CONTINUE: float = 0.88
@@ -54,14 +54,15 @@ class Config:
     LLM_HF_MODEL: str = "Qwen/Qwen2.5-7B-Instruct"
     LLM_4BIT: bool = True
     LLM_BASE_URL: str = "http://localhost:11434/v1"
-    LLM_MODEL: str = "qwen2.5-7b-12k"
+    LLM_MODEL: str = "ministral-3:14b"
+    LLM_NUM_CTX: int = 12288         # contexte demandé à Ollama (API native), celui du Modelfile : sections longues (~20k car.)
     LLM_API_KEY: str = ""
     ANTHROPIC_MODEL: str = "claude-sonnet-5-5"
     ANTHROPIC_URL: str = "https://api.anthropic.com/v1/messages"
 
     # --- Exports ---------------------------------------------------------------
     EXPORT_FULL_TEXT: bool = True
-    CUT_SECTIONS: bool = True
+    CUT_SECTIONS: bool = False       # un fichier vidéo par section ; inutile pour le montage (pipeline 2), qui coupe dans la source
     CUT_MODE: str = "reencode"       # "reencode" (précis, plus lent) | "copy" (rapide, précis à quelques secondes près)
     EMBED_CHAPTERS: bool = True
 

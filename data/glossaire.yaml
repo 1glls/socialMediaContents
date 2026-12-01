@@ -1,0 +1,29 @@
+# Glossaire de la chaîne : à compléter à la main.
+#
+# mots_admis   noms propres et sigles acceptés dans les titres, miniatures et accroches, en plus du dictionnaire
+#              français, de la Bible Segond 1910 et des textes déjà publiés. Un mot absent de toutes ces listes est
+#              refusé au Rédacteur (« faute de transcription ? ») et signalé dans rapport.md.
+# corrections  fautes connues de la reconnaissance vocale → forme correcte. Le Rédacteur reçoit la bonne forme ;
+#              servira aussi à l'agent Correcteur des sous-titres.
+
+mots_admis:
+  - Andoseh
+  - Fomum
+  - Tanee
+  - Zacharias
+  - Zach
+  - CMCI
+  - CMFI
+  - ZTF
+  - CPJ
+  - Koumé
+  - Yaoundé
+  - Cameroun
+  - Ngaoundéré
+  - Bonabéri
+  - Dixon        # Dixon Edward Hoste, missionnaire en Chine
+  - Hoste
+
+corrections:
+  Félochip: fellowship
+  Géazie: Guéhazi    # orthographe de la Segond 1910 (2 Rois 5)

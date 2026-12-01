@@ -1,0 +1,33 @@
+# Modèle Ollama de chaque agent. À ajuster d'après le banc d'essai (Scripts/banc_agents.py), sans toucher au code.
+# repli : modèle essayé si le principal échoue 3 fois ; "" = aucun (le chapitre est alors signalé dans le rapport).
+# think : seulement pour les modèles qui « réfléchissent » (qwen3...) ; false = réponse directe, plus rapide.
+ollama_url: "http://localhost:11434"
+
+# Textes du montage : ces agents d'abord, puis Claude sans fenêtre pour les chapitres en échec
+# (montage/redaction_claude.py, REDACTION="local_puis_claude"). Un seul modèle local pour les deux pipelines :
+# ministral-3:14b (9,1 Go). Bancs des 24-25/11/2026 sur cpj2026-day1 : qwen2.5 7B (3/19, textes faibles), qwen3:14b
+# (0/3), gemma4:12b (5/5 mais textes génériques), ministral-3:14b (style le plus proche des textes publiés).
+# Un modèle absent d'Ollama est sauté.
+defaut:
+  modele: "ministral-3:14b"
+  repli: ""              # Claude sert de repli
+  think: false           # sans effet sur un modèle qui ne « réfléchit » pas
+  temperature: 0.2
+  num_ctx: 8192          # contexte : ~5k tokens de dossier + la réponse ; plus grand = plus de RAM
+  max_tokens: 900
+  keep_alive: "10m"      # le modèle reste chargé entre deux chapitres ; déchargé avant les rendus
+
+roles:
+  redacteur:             # titres, texte de miniature, description, choix d'une référence biblique
+    temperature: 0.4
+  monteur:               # début réel, extrait fort, chapitres YouTube (sélection par numéros de phrases)
+    temperature: 0.1
+    max_tokens: 600
+  relecteur:             # lit la miniature rendue (ministral-3 voit les images) : ~2 min par image sur ce PC
+    temperature: 0.0
+    max_tokens: 400
+  correcteur:            # fautes de reconnaissance vocale (extrait, sous-titres)
+    temperature: 0.0
+    max_tokens: 600
+  analyste:              # pipeline 1 : thème, titre court, description, suite de la section précédente
+    temperature: 0.2

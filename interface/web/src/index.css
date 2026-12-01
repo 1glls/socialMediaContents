@@ -1,0 +1,53 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  /* gris chauds (ivoire, sable, expresso) à la place des gris froids : toute l'interface se réchauffe */
+  --color-zinc-50: #FAF7F2;
+  --color-zinc-100: #F3EDE4;
+  --color-zinc-200: #E7DED1;
+  --color-zinc-300: #D5C8B6;
+  --color-zinc-400: #A79A88;
+  --color-zinc-500: #7C7062;
+  --color-zinc-600: #5D5348;
+  --color-zinc-700: #453C33;
+  --color-zinc-800: #2E2720;
+  --color-zinc-900: #211B15;
+  --color-zinc-950: #14100C;
+  --color-ambre: #D98A2B;
+  --color-terre: #B4532A;
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: ui-monospace, "JetBrains Mono", "SFMono-Regular", Menlo, monospace;
+  --color-or: #F2C46D;
+  --color-or-fonce: #8A6418;
+  --color-or-pale: #FBF1DC;
+  --radius-carte: 14px;
+}
+
+@layer base {
+  html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+  body { @apply bg-[#F7F3EC] text-zinc-900 dark:bg-[#14100C] dark:text-zinc-100; font-feature-settings: "cv11", "ss01"; }
+  ::selection { @apply bg-or/40; }
+  * { scrollbar-width: thin; scrollbar-color: rgb(161 161 170 / .4) transparent; }
+}
+
+@utility carte {
+  @apply rounded-[var(--radius-carte)] border border-zinc-200/80 bg-white shadow-[0_1px_2px_rgba(60,40,20,.05),0_4px_16px_-8px_rgba(120,80,30,.10)] dark:border-[#F2C46D]/[.08] dark:bg-[#1B1611] dark:shadow-none;
+}
+@utility titre-section {
+  @apply text-[13px] font-semibold uppercase tracking-[.08em] text-zinc-500 dark:text-zinc-400;
+}
+
+@keyframes rayures { from { background-position: 0 0; } to { background-position: 28px 0; } }
+.barre-active {
+  background-image: linear-gradient(45deg, rgba(255,255,255,.28) 25%, transparent 25%, transparent 50%, rgba(255,255,255,.28) 50%, rgba(255,255,255,.28) 75%, transparent 75%, transparent),
+                    linear-gradient(90deg, #D98A2B, #F2C46D);
+  background-size: 28px 28px, 100% 100%; animation: rayures 1s linear infinite;
+}
+/* halo doux derrière le titre de chaque page */
+.halo { background: radial-gradient(60% 120% at 0% 0%, rgba(242,196,109,.20), transparent 60%), radial-gradient(40% 90% at 100% 0%, rgba(217,138,43,.08), transparent 60%); }
+.dark .halo { background: radial-gradient(60% 120% at 0% 0%, rgba(242,196,109,.10), transparent 60%), radial-gradient(40% 90% at 100% 0%, rgba(180,83,42,.08), transparent 60%); }
+@keyframes pulse-doux { 0%, 100% { opacity: 1 } 50% { opacity: .35 } }
+.pulse-doux { animation: pulse-doux 1.6s ease-in-out infinite; }

@@ -1,0 +1,335 @@
+# Textes du montage de jour-3-croisade-de-priere-et-de-jeune-2026 : UN BLOC PAR CHAPITRE, à relire et corriger avant le rendu.
+# Le notebook ne réécrit jamais une valeur existante : pour qu'il en propose une nouvelle, vide le champ ("") et relance.
+# Les horaires s'écrivent MM:SS (ou MM:SS.s), comptés depuis le début du chapitre dans sections.json.
+#
+#  publier            true / false : monter ou non ce chapitre
+#  titre              titre du chapitre (intro de marque, bandeau, miniature si miniature_texte est vide)   60 car. max
+#  coupe_debut        où commence vraiment l'enseignement (louanges, salutations retirées) ; "" = début du chapitre ;
+#                     négatif ("-00:05") : reprend la fin du chapitre précédent (phrase coupée entre deux chapitres)
+#  coupe_fin          où finir (la dernière phrase terminée avant ce moment) ; "" = fin du chapitre, phrase en cours terminée
+#  extrait            "MM:SS - MM:SS" : phrase forte de l'orateur qui ouvre la vidéo (6 à 15 s) ; "" = pas d'extrait
+#  extrait_texte      texte affiché en grand pendant l'extrait : corrige-le (fautes de la transcription automatique)
+#  accroche, mot_fort  phrase de 6 mots et mot doré : opening animé de 10 s (ouverture: opening), Shorts ;
+#                     NON affichés avec ouverture: extrait (l'extrait de l'orateur sert d'accroche)
+#  verset, verset_ref  verset de l'opening long ; il va aussi dans la description YouTube :
+#                     À VÉRIFIER dans une Bible Louis Segond, le LLM peut se tromper
+#  surtitre           petite ligne dorée au-dessus du titre ; "" = automatique (série · partie, ou événement)
+#  bandeau            titre court du bandeau au début de l'enseignement ; "" = titre
+#  chant_opening / chant_ending   clé d'un chant de data/montage_chaine.yaml ; "" = chant par défaut
+#  plan_orateur       MM:SS du plan de l'orateur ralenti dans l'ending ; null = choix automatique
+#  youtube_titre      45 à 90 caractères : une promesse ou une question, pas de nom d'événement
+#  youtube_lien       lien de la vidéo une fois publiée (https://youtu.be/...) : repris dans « À suivre » de la partie précédente
+#  miniature_texte    2 ou 3 mots en gros sur la miniature, qui COMPLÈTENT le titre (ne le répètent pas)
+#  miniature_image    MM:SS de l'image de fond de la miniature ; "" = visage le plus net de l'extrait ou du plan de l'orateur
+#  chapitres_youtube  une ligne « MM:SS Titre » par sous-partie (3 à 6) ; converties à l'heure de la vidéo finale
+#  youtube_description  la 1re phrase s'affiche dans les résultats de recherche : elle doit donner envie
+#  a_reprendre        (posé par le code) l'agent local a échoué : brouillon simple, à remplacer (Claude Code : /rediger)
+#
+# La série et le numéro de partie viennent de data/series.yaml (commentaire « série » de chaque bloc).
+
+video:
+  evenement: "CPJ 2026"
+  jour: "Day 3"
+  orateur: ""        # bandeau et crédits ; "" = masqué
+
+chapitres:
+  1:
+    # Un imposteur chrétien est celui dont la vie ne correspond pas à l'appel de Jésus-Christ à aimer ses ennemis et à vivre en perfection divine. · 9 min
+    publier: true
+    titre: "Ta prière contre tes ennemis cache un cœur meurtrier"
+    coupe_debut: "00:05.7"
+    coupe_fin: ""
+    extrait: "03:28.3 - 03:38.9"
+    extrait_texte: "Le Seigneur Jésus dit Aimer vos ennemis et prier pour eux."
+    youtube_titre: "Tu pries pour tes ennemis mais tu les maudis ? Voici la vérité cachée"
+    youtube_lien: "https://youtu.be/-VTkB1SyM4o"
+    miniature_texte: "Cœur meurtrier"
+    miniature_image: ""
+    accroche: "Ton appel ne ment pas"
+    mot_fort: "imposteur"
+    verset: ""
+    verset_ref: ""
+    surtitre: ""
+    bandeau: ""
+    chant_opening: ""
+    chant_ending: ""
+    plan_orateur: null
+    chapitres_youtube: |
+      00:05.7 L’imposture : quand la vie dément l’appel
+      02:42.5 L’amour des ennemis : la preuve de foi
+      04:11.5 La haine en secret : un meurtre spirituel
+      06:00.2 Maudire au nom de Dieu : sorcellerie moderne
+      07:21.3 Prier pour la vengeance : l’héritage de Balaam
+    youtube_description: |
+      Tu dis aimer Jésus mais tu maudis ceux qui te blessent ? Derrière ces prières, Dieu voit un cœur meurtrier. L'exemple de Caïn et celui de Balaam révèlent une même trahison : utiliser la foi pour nuire. Découvre pourquoi la vengeance, même déguisée en prière, est une pratique de sorcellerie aux yeux du Seigneur – et comment briser ce cycle pour vivre vraiment comme un enfant de Dieu.
+
+  2:
+    # L'obéissance à Jésus-Christ exige d'aimer ses ennemis par la bonté, non par la tromperie ou la vengeance, pour ressembler à Dieu qui bénit tous les hommes. · 5 min
+    publier: true
+    titre: "Haïr son frère fait de toi un meurtrier"
+    coupe_debut: ""
+    coupe_fin: ""
+    extrait: "00:44.8 - 01:00.3"
+    extrait_texte: "Et il ajoute, et vous savez, Qu'aucun maintien a la vie éternelle demeurant en lui,"
+    youtube_titre: "Tes ennemis te haïssent ? Fais-leur du bien comme Jésus"
+    youtube_lien: "https://youtu.be/eApXnB01zIo"
+    miniature_texte: "Bonté contre haine"
+    miniature_image: ""
+    accroche: "Tu prétends suivre Jésus ?"
+    mot_fort: "meurtrier"
+    verset: ""
+    verset_ref: ""
+    surtitre: ""
+    bandeau: ""
+    chant_opening: ""
+    chant_ending: ""
+    plan_orateur: null
+    chapitres_youtube: |
+      00:00 La vie éternelle et l'amour fraternel
+      01:09.3 L'hypocrisie des disciples désobéissants
+      01:40.4 Ne pas nier la réalité des ennemis
+      02:44.3 Ressembler à Dieu le Père
+      03:50.3 La vengeance chrétienne : faire du bien
+      04:26.8 La bonté comme feu sur l'ennemi
+    youtube_description: |
+      Haïr ton frère te rend coupable de meurtre aux yeux de Dieu — et la vie éternelle ne peut pas habiter en toi. Un enseignement clair : prétendre aimer Jésus tout en nourrissant de la haine envers autrui, c’est se mentir. Découvre comment l’obéissance vraie consiste à agir avec bonté envers ceux qui te persécutent, comme Dieu le fait pour tous.
+
+  3:
+    # L'hypocrisie des faux frères se révèle quand leur vie ne correspond pas à leur engagement missionnaire et à l'amour fraternel authentique. · 6 min
+    publier: true
+    titre: "Ta haine envers un frère blessé te révèle imposteur"
+    coupe_debut: ""
+    coupe_fin: ""
+    extrait: "00:20.7 - 00:33.8"
+    extrait_texte: "La marque d'identification d'un imposteur c'est que sa vie est différente de ce qu'il prétend être."
+    youtube_titre: "Tu haïsses un frère ? Regarde ta vraie nature"
+    youtube_lien: "https://youtu.be/8NekMxgh9Ww"
+    miniature_texte: "Faux frère hypocrite"
+    miniature_image: ""
+    accroche: "Un cœur qui hait"
+    mot_fort: "imposteur"
+    verset: ""
+    verset_ref: ""
+    surtitre: ""
+    bandeau: ""
+    chant_opening: ""
+    chant_ending: ""
+    plan_orateur: null
+    chapitres_youtube: |
+      00:00 L'obéissance de ceux de Jésus
+      01:20.9 Les faux frères et la haine
+      02:56.6 Une mission mondiale, quelle vie ?
+      04:59.2 Embrasse la vie que tu confesses
+    youtube_description: |
+      Si tu ressens de la haine envers un frère qui t’a blessé, écoute cette révélation : tu pourrais être l’imposteur, pas lui. L’apôtre Paul dénonce ces faux frères dont la vie ne correspond pas à leurs paroles. Et toi, vis-tu vraiment la mission que tu proclames, ou mènes-tu une existence centrée sur toi-même ?
+
+  4:
+    # Un vrai chrétien et missionnaire doit incarner son nom par l'obéissance à l'appel de Jésus-Christ et l'amour actif envers tous, sans hypocrisie ni exclusion. · 5 min
+    publier: true
+    titre: "Missionnaire : ton nom doit refléter ton cœur"
+    coupe_debut: "01:40.1"
+    coupe_fin: ""
+    extrait: "04:24.9 - 04:37"
+    extrait_texte: "Missionnaire signifie que vous allez à une autre personne, un autre endroit."
+    youtube_titre: "Missionnaire chrétien : ta vie parle-t-elle de ton nom ?"
+    youtube_lien: "https://youtu.be/NItxFZYJ6F4"
+    miniature_texte: "Vivre l'appel"
+    miniature_image: ""
+    accroche: "Ton nom a-t-il du sens ?"
+    mot_fort: "Missionnaire"
+    verset: ""
+    verset_ref: ""
+    surtitre: ""
+    bandeau: ""
+    chant_opening: ""
+    chant_ending: ""
+    plan_orateur: null
+    chapitres_youtube: |
+      01:40.1 Le chrétien doit ressembler à Christ
+      02:54.9 Notre nom doit avoir un sens
+      04:07 Missionnaire : une vocation d’amour universel
+      04:42.3 Agir comme Christ au quotidien
+    youtube_description: |
+      Tu dis être missionnaire chrétien, mais est-ce que ta vie en témoigne ? Le frère Théodore Andoseh dénonce ceux qui portent ce titre sans en vivre la réalité : aimer comme Christ et aller vers tous, sans attente ni exclusion. Une question cruciale pour chaque chrétien.
+
+  5:
+    # La vraie communion missionnaire exige une unité concrète entre vie personnelle et engagement international, sans individualisme ni contradiction avec l'appel de Jésus-Christ. · 10 min
+    publier: true
+    titre: "Ton nom de missionnaire cache-t-il un cœur local ?"
+    coupe_debut: "00:30"
+    coupe_fin: ""
+    extrait: "02:00.9 - 02:11.1"
+    extrait_texte: "Fellowship signifie avec d'autres. Fellowship signifie simplement avec d'autres. Avec d'autres."
+    youtube_titre: "Missionnaire chrétien international : ta vie trahit-elle ton appel ? (1 Timothée 4:16)"
+    youtube_lien: ""
+    miniature_texte: "Avec les autres"
+    miniature_image: ""
+    accroche: "Ton nom parle au monde"
+    mot_fort: "monde"
+    verset: ""
+    verset_ref: ""
+    surtitre: ""
+    bandeau: ""
+    chant_opening: ""
+    chant_ending: ""
+    plan_orateur: null
+    chapitres_youtube: |
+      00:30 Le sens profond du fellowship
+      02:13.3 L'individualisme contre la communion
+      03:06.2 Fellowship et inclusion des autres
+      04:51.2 L'internationalité : une responsabilité globale
+      07:36.3 Vivre en cohérence avec son ministère
+      08:59.6 Unité entre vie et enseignement
+    youtube_description: |
+      Tu dis être missionnaire, mais ta vie ressemble à celle d’un combattant spirituel isolé ? Le frère Théodore Andoseh révèle ce que ton nom devrait refléter : une communion concrète avec d’autres, incluant les nations. Quand ton budget local ignore les besoins internationaux, ton ministère perd sa crédibilité. Découvre comment Paul a unifié sa vie et son enseignement pour sauver ceux qui l’écoutent.
+
+  6:
+    # Veiller sur sa vie et son ministère exige de confronter la vérité de ses faits, même douloureux, pour éviter l'hypocrisie et restaurer une intégrité authentique devant Dieu et les frères · 8 min
+    publier: true
+    titre: "Un dirigeant qui ment à son cahier de prière ment à Dieu"
+    coupe_debut: "00:04.3"
+    coupe_fin: ""
+    extrait: "01:15.7 - 01:22.2"
+    extrait_texte: "Personne qui enregistre ce que Dieu lui a donné,"
+    youtube_titre: "Veiller sur sa vie évite l'hypocrisie : voici comment faire"
+    youtube_lien: "https://youtu.be/TgX-I5WkvuA"
+    miniature_texte: "Vérité ou hypocrisie"
+    miniature_image: ""
+    accroche: "Ton progrès spirituel commence"
+    mot_fort: "facts"
+    verset: ""
+    verset_ref: ""
+    surtitre: ""
+    bandeau: ""
+    chant_opening: ""
+    chant_ending: ""
+    plan_orateur: null
+    chapitres_youtube: |
+      00:04.3 Vigilance et réalité spirituelle
+      02:25.8 Affronter les faits de sa vie
+      03:54.1 L'honnêteté face à ses échecs
+      06:12.2 Le piège du refus de vérité
+      07:28.8 Diriger par l'exemple authentique
+    youtube_description: |
+      Tu veux bâtir les autres sans être un hypocrite ? Commence par confronter les faits de ta vie, même s’ils révèlent une régression apparente. Le frère Théodore Andoseh partage son choix radical de refuser un nouveau cahier de prière pour rendre visible sa restauration, et dénonce ceux qui enregistrent leurs plaintes plutôt que les dons de Dieu. Une exhortation à la vigilance pour éviter la vie double, et à partager honnêtement ses combats pour encourager les frères.
+
+  7:
+    # Les derniers temps seront marqués par des dirigeants religieux hypocrites qui pervertissent la vérité et manipulent les fidèles sous couvert de piété apparente · 9 min
+    publier: true
+    titre: "Faux prophètes : piété sans amour, vérité rejetée"
+    coupe_debut: "00:31.2"
+    coupe_fin: ""
+    extrait: "01:35.6 - 01:44.9"
+    extrait_texte: "Saches bien que des temps difficiles nous attendent. La période finale de l'histoire de ce monde sera une époque périlleuse et trouble."
+    youtube_titre: "2 Timothée 3 : Comment repérer les faux prophètes qui manipulent sous couvert de piété"
+    youtube_lien: ""
+    miniature_texte: "Piété sans vérité"
+    miniature_image: ""
+    accroche: "Tu reconnaîtras leurs signes"
+    mot_fort: "pervertissent"
+    verset: ""
+    verset_ref: ""
+    surtitre: ""
+    bandeau: ""
+    chant_opening: ""
+    chant_ending: ""
+    plan_orateur: null
+    chapitres_youtube: |
+      00:31.2 Les temps difficiles annoncés
+      03:19.2 La piété sans vraie dévotion
+      04:39 L’aveuglement spirituel et la haine
+      06:01.2 Les dangers dans l’Église
+      07:10 Les faux serviteurs et leurs ruses
+    youtube_description: |
+      Des dirigeants religieux qui contrôlent les femmes, haïssent les hommes de bien et rejettent la vérité. Comment les distinguer des vrais serviteurs de Dieu ? Une analyse urgente pour éviter leur emprise.
+
+  8:
+    # Un vrai serviteur de Jésus-Christ démontre son authenticité par une vie transparente et humble, contrastant avec les imposteurs qui cherchent la gloire et cachent leurs contradictions. · 10 min
+    publier: true
+    titre: "Paul cite 11 preuves de sa transparence à Timothée"
+    coupe_debut: ""
+    coupe_fin: ""
+    extrait: "03:23.1 - 03:38.7"
+    extrait_texte: "les gens qui se vantent de tout ce qu'il n'y a plus de modestie. Quelqu'un fait un petit miracle. Il va trompeter ça pour que tout le monde entende. Celui qui nous a euh, qui nous a appelé à lui-même."
+    youtube_titre: "Ta vie est ton meilleur argument pour prouver ton authenticité en Christ"
+    youtube_lien: "https://youtu.be/bUMdIL-1W5o"
+    miniature_texte: "Humilité contre hypocrisie"
+    miniature_image: ""
+    accroche: "Regarde ta vie"
+    mot_fort: "imposteur"
+    verset: ""
+    verset_ref: ""
+    surtitre: ""
+    bandeau: ""
+    chant_opening: ""
+    chant_ending: ""
+    plan_orateur: null
+    chapitres_youtube: |
+      00:00 Les imposteurs dans les derniers temps
+      02:27.8 La transparence comme preuve d’authenticité
+      03:23.3 L’orgueil des faux prophètes
+      07:25.2 La vie doit refléter l’appel divin
+      08:40.9 L’imposture : colère et hypocrisie
+    youtube_description: |
+      Tu prétends servir le Seigneur, mais ta vie ne suit pas ? Paul a démontré son authenticité à Timothée en partageant 11 aspects concrets de sa vie. Apprends à distinguer les vrais serviteurs, marqués par la cohérence, des imposteurs qui cachent leurs contradictions. Une invitation à vivre ta foi avec transparence.
+
+  9:
+    # L'hypocrisie des faux prophètes et dirigeants religieux se révèle quand ils corrompent la dévotion par la sensualité et le vol spirituel sous couvert de zèle apparent · 6 min
+    publier: true
+    titre: "Géazie : quand le zèle pour Dieu cache un cœur de voleur"
+    coupe_debut: ""
+    coupe_fin: ""
+    extrait: "00:22.9 - 00:39.1"
+    extrait_texte: "Il planait devant les gens comme roi et en paix du la royauté de Dieu. C'est Dieu qui avait fait de lui c'est Dieu qui l'a rejeté comme roi mais il est resté roi."
+    youtube_titre: "Faux prophètes : pourquoi ils volent ta dévotion à Dieu ?"
+    youtube_lien: ""
+    miniature_texte: "Dévotion détournée"
+    miniature_image: ""
+    accroche: "Ton cœur peut-il dire non ?"
+    mot_fort: "volent"
+    verset: ""
+    verset_ref: ""
+    surtitre: ""
+    bandeau: ""
+    chant_opening: ""
+    chant_ending: ""
+    plan_orateur: null
+    chapitres_youtube: |
+      00:00 La royauté de Dieu et le rejet
+      00:48.9 Géazie, le faux prophète ambitieux
+      02:39.5 Le rejet de la vie prophétique
+      03:12.9 La viande crue et l'arrogance
+      04:27.8 Les prêtres corrompus et leur zèle
+    youtube_description: |
+      Les faux prophètes et dirigeants religieux ne se contentent pas de détourner ta foi : ils volent ta dévotion pour l’offrir à leurs désirs. Comme Géazie, qui a rejeté la vie de prophète pour des vignes et des servantes, ou ces prêtres qui exploitaient le zèle des femmes en prière. Apprends à reconnaître les signes d’une spiritualité corrompue et protège ton cœur contre ceux qui confondent amour pour Dieu et soumission à leurs passions.
+
+  10:
+    # L'appel divin exige une vie d'intégrité absolue et de pureté spirituelle, non des privilèges ou des apparences trompeuses, sous peine de jugement divin. · 8 min
+    publier: true
+    titre: "Moïse a désobéi : Dieu l'aurait tué en chemin"
+    coupe_debut: "00:19.3"
+    coupe_fin: ""
+    extrait: "01:13.8 - 01:24"
+    extrait_texte: "Parce qu'il est en train d'obéir. Il obéit pour aller servir Dieu, sans une vie qui se confond à cet appel."
+    youtube_titre: "Ton appel ne te sauve pas si ta vie le trahit : la vérité sur Moïse"
+    youtube_lien: ""
+    miniature_texte: "Appel sans pureté"
+    miniature_image: ""
+    accroche: "Ton appel ne te protège pas"
+    mot_fort: "cadavré"
+    verset: ""
+    verset_ref: ""
+    surtitre: ""
+    bandeau: ""
+    chant_opening: ""
+    chant_ending: ""
+    plan_orateur: null
+    chapitres_youtube: |
+      00:19.3 Les conditions divines pour le service
+      01:02.9 Moïse : désobéissance et conséquences
+      01:59.6 Sobriété et intégrité dans la présence divine
+      03:37.1 L'appel exige une vie sans compromis
+      05:46.2 L'ancien : pureté et renoncement aux plaisirs
+      07:17.2 Pureté du cœur, fondement de l'appel
+    youtube_description: |
+      Moïse a été choisi pour une mission divine, mais sa désobéissance dans sa vie personnelle l'aurait conduit à la mort. Quand Dieu te confie un appel, il exige une cohérence totale entre ta vie et ta mission. La pureté spirituelle ne se limite pas aux apparences : elle commence dans ton cœur et tes pensées. Es-tu vraiment prêt à vivre cette intégrité absolue ?

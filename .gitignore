@@ -12,9 +12,22 @@
 *.ogg
 
 # --- Dossiers de données brutes et téléchargements ---
-data/
-outputs/downloads/
-outputs/*/sections_video/*.mp4
+data/*
+!data/montage_chaine.yaml
+!data/series.yaml
+!data/style/
+!data/glossaire.yaml
+
+# --- Résultats des traitements (pipelines 1 et 2, interface) : non versionnés, sauf UN exemple léger ---
+# Exemple gardé : jour-3-croisade (transcription, chapitres, textes, rapport, textes YouTube, sous-titres,
+# miniatures) ; ni films ni audio (règles *.mp4 / *.wav ci-dessus), ni rendus intermédiaires (montage/NN/).
+outputs/*
+!outputs/jour-3-croisade-de-priere-et-de-jeune-2026/
+outputs/jour-3-croisade-de-priere-et-de-jeune-2026/montage/*/
+outputs/jour-3-croisade-de-priere-et-de-jeune-2026/montage/*.npy
+outputs/jour-3-croisade-de-priere-et-de-jeune-2026/sections_video/
+outputs/jour-3-croisade-de-priere-et-de-jeune-2026/progression.jsonl
+outputs/jour-3-croisade-de-priere-et-de-jeune-2026/archive.json
 
 # --- Modèles / poids (si un jour stockés localement) ---
 *.gguf
@@ -43,3 +56,14 @@ Thumbs.db
 *.key
 client_secret*.json
 token*.json
+
+# --- Pipeline 2 (montage) ---
+studio/node_modules/
+studio/.hyperframes/
+studio/renders/
+studio/assets/fonts/statiques/
+**/.hyperframes/
+
+# --- Interface graphique (python -m interface) ---
+interface/web/node_modules/
+interface/web/dist/

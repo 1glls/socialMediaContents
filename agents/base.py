@@ -17,6 +17,7 @@ from pathlib import Path
 
 import requests
 
+from decoupage import consommation
 from decoupage import progression as prog
 import yaml
 
@@ -128,6 +129,9 @@ class Agent:
                     self._noter(cle, modele, essai, time.time() - t0, [f"appel impossible : {type(e).__name__} {str(e)[:120]}"], {})
                     time.sleep(self.r.get("pause_erreur", 20))
                     continue
+                if self.client is None:                      # LLMClient : compté dans decoupage.llm
+                    consommation.noter("local", modele, info.get("tokens_entree"), info.get("tokens_sortie"),
+                                       tache=self.role, detail=cle, secondes=time.time() - t0)
                 d = extraire_json(texte)
                 self.derniere = d if d is not None else self.derniere
                 erreurs = ["réponse qui n'est pas un objet JSON"] if d is None else list(self.valider(d, contexte) if self.valider else [])

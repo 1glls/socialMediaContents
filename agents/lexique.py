@@ -10,8 +10,10 @@ Sans dictionnaire (spylls ou Hunspell absents), le contrôle est inactif : aucun
 Utilisé par la validation du Rédacteur (agents/roles.py), le rapport (montage/textes.verifier) et la relecture des
 miniatures (montage/relecture.py).
 """
+import difflib
 import json
 import re
+import unicodedata
 from functools import lru_cache
 from pathlib import Path
 
@@ -94,11 +96,28 @@ class Lexique:
 
 
 def glossaire(path=GLOSSAIRE):
-    """{"mots_admis": [...], "corrections": {faute: forme correcte}} depuis data/glossaire.yaml."""
+    """{"mots_admis": [...], "corrections": {faute: forme correcte}, "notes": {mot: sens}} depuis data/glossaire.yaml."""
     p = Path(path)
     d = (yaml.safe_load(p.read_text(encoding="utf-8")) or {}) if p.exists() else {}
     return {"mots_admis": [str(m) for m in d.get("mots_admis") or []],
-            "corrections": {str(k): str(v) for k, v in (d.get("corrections") or {}).items()}}
+            "corrections": {str(k): str(v) for k, v in (d.get("corrections") or {}).items()},
+            "notes": {str(k): str(v) for k, v in (d.get("notes") or {}).items() if v}}
+
+
+def note(mot, path=GLOSSAIRE):
+    """Note du glossaire sur le sens de `mot` (« Rabaka » → « parler en langues… »), ou ""."""
+    n = normaliser(mot)
+    return next((v for k, v in glossaire(path)["notes"].items() if normaliser(k) == n), "")
+
+
+def notes_pour(texte, path=GLOSSAIRE):
+    """Bloc à joindre à la demande d'un agent : les notes du glossaire des mots présents dans `texte` ; "" sinon."""
+    notes = glossaire(path)["notes"]
+    if not notes or not texte:
+        return ""
+    presents = {normaliser(m) for m in decouper(texte)}
+    lignes = [f"- {k} : {v}" for k, v in notes.items() if normaliser(k) in presents]
+    return ("Sens de mots propres à la chaîne (notes de l'éditeur, à respecter) :\n" + "\n".join(lignes)) if lignes else ""
 
 
 def _mots_bible(path=BIBLE):
@@ -121,6 +140,16 @@ def _dictionnaire(chemin=DICTIONNAIRE):
     except Exception as e:                                       # spylls absent, dictionnaire introuvable
         print(f"   [lexique] dictionnaire français indisponible ({type(e).__name__}) : mots non contrôlés")
         return None
+
+
+def _plat(t):
+    t = unicodedata.normalize("NFD", (t or "").lower())
+    return re.sub(r"[^a-z0-9]", "", "".join(c for c in t if unicodedata.category(c) != "Mn"))
+
+
+def ressemblance(a, b):
+    """0 à 1 : « crabeau » / « crapaud » 0,71 ; « Rabaka » / « Rabbi » 0,55 (accents, casse et espaces ignorés)."""
+    return difflib.SequenceMatcher(None, _plat(a), _plat(b)).ratio()
 
 
 @lru_cache(maxsize=4)

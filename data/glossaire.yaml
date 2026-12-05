@@ -3,8 +3,11 @@
 # mots_admis   noms propres et sigles acceptés dans les titres, miniatures et accroches, en plus du dictionnaire
 #              français, de la Bible Segond 1910 et des textes déjà publiés. Un mot absent de toutes ces listes est
 #              refusé au Rédacteur (« faute de transcription ? ») et signalé dans rapport.md.
-# corrections  fautes connues de la reconnaissance vocale → forme correcte. Le Rédacteur reçoit la bonne forme ;
-#              servira aussi à l'agent Correcteur des sous-titres.
+# corrections  fautes connues de la reconnaissance vocale → forme correcte, corrigées sans modèle à l'étape correction
+#              (avant les textes et les sous-titres) ; le Rédacteur reçoit aussi la bonne forme.
+# notes        sens d'un mot propre à la chaîne (« Rabaka » : parler en langues…) : donné aux agents (Correcteur,
+#              Analyste, Rédacteur, Claude) quand le mot apparaît dans leur texte. Rempli depuis la page Validation
+#              (« Ajouter une note », avec « Retenir »), ou à la main.
 
 mots_admis:
   - Andoseh
@@ -23,7 +26,79 @@ mots_admis:
   - Bonabéri
   - Dixon        # Dixon Edward Hoste, missionnaire en Chine
   - Hoste
+  - Rabaka
+  - Who
+  - you
+  - Hope
+  - Clinic
+  - coeur
+  - translitération
+  - Just
+  - latiniques
+  - panthécautistes
+  - Adela
+  - Esaïe
+  - appellées
+  - l'exhortateur
+  - reprimandé
+  - Theodore
+  - Please
+  - Fassin
+  - latinique
+  - fayantise
+  - eeeuh
+  - card
+  - Tawet
+  - Hawaii
 
 corrections:
   Félochip: fellowship
   Géazie: Guéhazi    # orthographe de la Segond 1910 (2 Rois 5)
+  Zakfoumoum: Zach Fomum      # fautes relevées par la mesure du 02/12/2026 (jour 3, jour 4, cpj2026-day2)
+  Zaqfoumoum: Zach Fomum
+  Frézac: Frère Zach
+  Frésac: Frère Zach
+  Fraisac: Frère Zach
+  Andosé: Andoseh
+  Koume: Koumé
+  Fomou: Fomum
+  Carmelion: caméléon      # retenu à la validation
+  Elie: Élie      # retenu à la validation
+  Bétanie: Béthanie      # retenu à la validation
+  Jou: Jourdain      # retenu à la validation
+  connait: connaît      # retenu à la validation
+  chameleon: caméléon      # retenu à la validation
+  chameleons: caméléons      # retenu à la validation
+  Cameroon: Cameroun      # retenu à la validation
+  Etukebe: Etoug-ébé      # retenu à la validation
+  Appele: Appelle      # retenu à la validation
+  sémons: sermons      # retenu à la validation
+  l'accueillirais: l'accueillerais      # retenu à la validation
+  sympathisée: sympathise      # retenu à la validation
+  méthune: armertume      # retenu à la validation
+  releverai: relèverai      # retenu à la validation
+  Eli: Élie      # retenu à la validation
+  prénomsent: présentent      # retenu à la validation
+  steriles: stériles      # retenu à la validation
+  liance: l'alliance      # retenu à la validation
+  appétissement: affaissement      # retenu à la validation
+  connaitre: connaître      # retenu à la validation
+  strats: estrade      # retenu à la validation
+  Chodeau: Théodore      # retenu à la validation
+  croyés: créés      # retenu à la validation
+  bavardement: bavardent      # retenu à la validation
+  pharésiens: pharisiens      # retenu à la validation
+  molecule: molécule      # retenu à la validation
+  molécul: molécule      # retenu à la validation
+  l'Eglise: l'Église      # retenu à la validation
+  responsibility: la responsabilité      # retenu à la validation
+  rétient: retirent      # retenu à la validation
+  dissèdent: discernent      # retenu à la validation
+  partenance: l'appartenance      # retenu à la validation
+  Camerounien: Camerounais      # retenu à la validation
+  brébis: brebis      # retenu à la validation
+  utileur: l'utilité      # retenu à la validation
+
+notes:
+  "Rabaka": "Il s'agit de la priere en langue, c'est un mot juste, pas a traduire"
+  "Adela": "Adela est l'epouse du fr Theodore Andoseh, a conserver tel quel"

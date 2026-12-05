@@ -300,26 +300,30 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
     return ass
 
 
-def preparer_sous_titres(mots, debut, fin, dossier, reglages, force=False):
+def preparer_sous_titres(mots, debut, fin, dossier, reglages, force=False, version=""):
     """`sous_titres.srt` de l'enseignement [debut, fin] (secondes absolues), horaires depuis `debut`.
 
     Le .srt n'est jamais perdu : s'il a été corrigé à la main et que les bornes changent, ses horaires sont décalés.
+    `version` : empreinte des corrections de la transcription (montage/correction.py) ; si elle change, le .srt est
+    refait, sauf s'il a été corrigé à la main.
     """
     dossier = Path(dossier)
     srt, meta = dossier / "sous_titres.srt", dossier / "sous_titres.json"
     ancien = json.loads(meta.read_text()) if meta.exists() else None
     retouche = srt.exists() and ancien and abs(srt.stat().st_mtime - ancien.get("mtime", 0)) > 1
     if srt.exists() and ancien and not force:
-        if abs(ancien["debut"] - debut) < 0.01 and abs(ancien["fin"] - fin) < 0.01:
+        if abs(ancien["debut"] - debut) < 0.01 and abs(ancien["fin"] - fin) < 0.01 \
+                and (ancien.get("version", "") == version or retouche):
             return srt
         if retouche:                                   # corrigé à la main : on décale au lieu de régénérer
             dec = ancien["debut"] - debut
             cues = [(a + dec, b + dec, t) for a, b, t in lire_srt(srt) if 0 <= a + dec < fin - debut]
             ecrire_srt(cues, srt)
-            meta.write_text(json.dumps({"debut": debut, "fin": fin, "mtime": srt.stat().st_mtime}))
+            meta.write_text(json.dumps({"debut": debut, "fin": fin, "mtime": srt.stat().st_mtime,
+                                        "version": ancien.get("version", "")}))
             return srt
     m = filtrer_mots(mots_entre(mots, debut, fin), reglages.get("langues", ["fr"]))
     ecrire_srt(decouper(m, reglages.get("car_par_ligne", 42), reglages.get("lignes_max", 2),
                         reglages.get("duree_max", 6.0)), srt)
-    meta.write_text(json.dumps({"debut": debut, "fin": fin, "mtime": srt.stat().st_mtime}))
+    meta.write_text(json.dumps({"debut": debut, "fin": fin, "mtime": srt.stat().st_mtime, "version": version}))
     return srt

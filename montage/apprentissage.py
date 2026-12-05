@@ -233,7 +233,7 @@ def ecrire_regles(paires, modele="sonnet"):
         print("Règles : rien à apprendre (aucune correction) ou Claude introuvable.")
         return False
     prog.avance(None, None, "Claude résume tes corrections en règles de style", force=True)
-    rep = R.appeler(exe, demande_regles(paires), modele,
+    rep = R.appeler(exe, demande_regles(paires), modele, tache="règles de style",
                     systeme="Tu es éditeur d'une chaîne YouTube d'enseignement chrétien en français.")
     if rep.get("is_error"):
         print(f"Règles : Claude indisponible ({str(rep.get('result'))[:150]})")

@@ -26,8 +26,8 @@ roles:
   relecteur:             # lit la miniature rendue (ministral-3 voit les images) : ~2 min par image sur ce PC
     temperature: 0.0
     max_tokens: 400
-  correcteur:            # fautes de reconnaissance vocale (extrait, sous-titres)
+  correcteur:            # fautes de reconnaissance vocale, par lots de 25 mots douteux (montage/correction.py)
     temperature: 0.0
-    max_tokens: 600
-  analyste:              # pipeline 1 : thème, titre court, description, suite de la section précédente
-    temperature: 0.2
+    max_tokens: 1000     # ~25 jetons par décision : un lot complet ne doit pas être coupé
+  analyste:              # pipeline 1 : thème, titre court, description, suite de la section précédente ; modèle et
+    temperature: 0.2     # contexte pris dans decoupage/config.py (LLM_MODEL, LLM_NUM_CTX) pour suivre les options

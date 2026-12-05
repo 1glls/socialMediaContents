@@ -124,7 +124,8 @@ def par_claude(cfg, demande, vctx, systeme, sid, journal):
     prompt = demande
     for essai in (1, 2):
         t0 = time.time()
-        rep = redaction_claude.appeler(exe, prompt, cfg.REDACTION_MODELE, delai=300, systeme=systeme)
+        rep = redaction_claude.appeler(exe, prompt, cfg.REDACTION_MODELE, delai=300, systeme=systeme,
+                                       tache="miniature (repli Claude)", detail=f"miniature {sid} · essai {essai}")
         d = None if rep.get("is_error") else extraire_json(rep.get("result", ""))
         e = ["réponse illisible : " + str(rep.get("result", ""))[:120]] if d is None else roles.valider_miniature(d, vctx)
         entree, sortie = redaction_claude.tokens(rep)

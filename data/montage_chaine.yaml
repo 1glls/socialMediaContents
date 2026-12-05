@@ -65,19 +65,30 @@ sous_titres:
   lignes_max: 2
   duree_max: 6.0                    # secondes à l'écran au maximum par sous-titre
   langues: ["fr"]                   # prédication bilingue (orateur anglais + interprète) : ["fr"] = seulement le français ; ["fr", "en"] = tout
+  correction: "local"               # fautes de reconnaissance vocale (étape correction) : "local" = glossaire puis agent
+                                    # Correcteur ; "glossaire" = seulement data/glossaire.yaml ; "non" = rien
   police: "Montserrat"
   taille: 54
   marge_bas: 170                    # px entre le bas de l'image et les sous-titres (170 = au-dessus des barres TV incrustées)
 
+# --- Validation manuelle avant le rendu (étape validation, après correction) ----------------------------
+# Le montage s'arrête tant que les thèmes (Analyste) et les mots douteux de la transcription (Correcteur) des chapitres
+# ne sont pas validés dans l'interface (fiche vidéo → Valider) ; il reprend tout seul ensuite.
+validation:
+  actif: true
+
 # --- Publication YouTube (python -m montage outputs/<video> --etapes synchroniser,publication) -----------
 # Envoi en PRIVÉ avec date de sortie planifiée : tu relis et valides dans YouTube Studio avant cette date.
 publication:
-  planifier: false            # true = privé avec sortie planifiée (publishAt) ; false = privé sans date (test day 2)
+  mode: "delai"               # toujours envoyé en privé, puis : "delai" = public delai_heures après l'envoi ;
+                              # "calendrier" = public à `heure`, par_jour par jour ; "prive" = reste privé (Studio)
+                              # "dates" = public à la date et l'heure choisies pour chaque chapitre (page Publication)
+  delai_heures: 48            # mode "delai" : temps de relecture dans Studio avant la publication automatique
   categorie: "29"             # 29 = Organisations à but non lucratif ; 27 = Éducation ; 22 = Vie quotidienne
   langue: "fr"
-  heure: "18:00"              # heure de sortie (heure locale du fuseau)
+  heure: "18:00"              # mode "calendrier" : heure de sortie (heure locale du fuseau)
   fuseau: "Europe/Brussels"
-  par_jour: 1                 # vidéos publiées par jour
+  par_jour: 1                 # vidéos publiées par jour (en mode "delai" : espacement de 24 h / par_jour)
   premier_jour: ""            # AAAA-MM-JJ : pas de sortie avant ce jour ("" = dès demain)
   playlists_auto: true        # crée la playlist d'une série (lien noté dans data/series.yaml)
   playlist_visibilite: "private"   # test day 2 : playlists privées, à passer en public dans Studio ("public" ensuite)

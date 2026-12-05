@@ -34,10 +34,11 @@ ENV_RETIRES = ("CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "CLAUDE_CODE_SSE_PORT")  
 def construire_systeme(regles_apprises=""):
     """Consignes envoyées une fois par appel : Rédacteur (+ règles apprises), Monteur, format de réponse."""
     return ("Tu prépares la publication YouTube de chapitres d'une prédication. Pour chaque chapitre, tu tiens deux rôles.\n\n"
-            "## Rédacteur\n" + roles.systeme_redacteur(regles_apprises) + "\n\n" + _SUITE)
+            "## Rédacteur\n" + roles.systeme_redacteur(regles_apprises) + "\n\n## Monteur\n" + roles.systeme_monteur()
+            + "\n\n" + _SUITE)
 
 
-_SUITE = ("## Monteur\n" + roles.SYSTEME_MONTEUR + "\n\n## Réponse\n"
+_SUITE = ("## Réponse\n"
            "Un seul bloc ```yaml, une entrée par numéro de chapitre (ex. `3:`), avec exactement les clés "
            + ", ".join(CLES) + ".\n"
            "debut : numéro de phrase ; extrait : [premier, dernier] ; chapitres : une liste en style bloc, chaque élément sur "
@@ -123,8 +124,11 @@ def tokens(rep):
     return entree, sortie
 
 
-def appeler(exe, prompt, modele="sonnet", delai=DELAI, systeme=None):
-    """Un appel `claude -p` sans outil ; renvoie le JSON de résultat (`is_error`, `result`, `modelUsage`...)."""
+def appeler(exe, prompt, modele="sonnet", delai=DELAI, systeme=None, tache=None, detail=""):
+    """Un appel `claude -p` sans outil ; renvoie le JSON de résultat (`is_error`, `result`, `modelUsage`...).
+    Les tokens de chaque appel, réussi ou non, vont au compteur unique (decoupage.consommation), avec `tache`."""
+    from decoupage import consommation
+    t0 = time.time()
     env = {k: v for k, v in os.environ.items() if k not in ENV_RETIRES}
     cmd = [exe, "-p", "--model", modele, "--output-format", "json", "--tools", "", "--system-prompt", systeme or construire_systeme(_regles()),
            "--no-session-persistence", "--strict-mcp-config", "--disable-slash-commands"]
@@ -134,9 +138,13 @@ def appeler(exe, prompt, modele="sonnet", delai=DELAI, systeme=None):
         except subprocess.TimeoutExpired:
             return {"is_error": True, "result": f"délai de {delai} s dépassé"}
     try:
-        return json.loads(r.stdout)
+        rep = json.loads(r.stdout)
     except json.JSONDecodeError:
         return {"is_error": True, "result": (r.stderr or r.stdout or f"code {r.returncode}").strip()[-300:]}
+    entree, sortie = tokens(rep)
+    if entree or sortie:
+        consommation.noter("claude", modele, entree, sortie, tache=tache, detail=detail, secondes=time.time() - t0)
+    return rep
 
 
 def _noter(journal, cle, modele, essai, duree, erreurs, entree=None, sortie=None):
@@ -167,7 +175,8 @@ def rediger(montage_dir, ids, valider, modele="sonnet", exe=None, lot=LOT, journ
             print(f"Claude ({modele}) · chapitres {list(a_faire)} · essai {essai} ...", flush=True)
             prog.avance(None, None, f"Claude ({modele}) · chapitres {list(a_faire)} · essai {essai}", force=True)
             t0 = time.time()
-            rep = appel(exe, demande(a_faire, props, erreurs), modele)
+            rep = appel(exe, demande(a_faire, props, erreurs), modele, tache="rédaction (repli Claude)",
+                        detail=f"chapitres {list(a_faire)} · essai {essai}")
             duree, (entree, sortie) = time.time() - t0, tokens(rep)
             _total[0] += (entree or 0) + (sortie or 0)
             prog.info(claude_chapitres=len(ids), claude_tokens=_total[0], claude_modele=modele)

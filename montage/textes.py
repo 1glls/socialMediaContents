@@ -36,8 +36,14 @@ PETITS_MOTS = {"le", "la", "les", "de", "des", "du", "d", "l", "et", "à", "a", 
                "un", "une", "ta", "ton", "tes", "ma", "mon", "mes", "sa", "son", "ses", "ce", "cette", "qui", "que", "est",
                "il", "elle", "tu", "te", "peut", "pendant", "avec", "sans", "comme", "quand", "tout", "toute"}
 
-LIMITES = {"accroche": ("mots", 6), "verset": ("mots", 60), "titre": ("car", 60), "youtube_titre": ("car", 90),
-           "miniature_texte": ("mots", 4), "bandeau": ("car", 60), "surtitre": ("car", 48)}
+def limites_rapport():
+    """{champ: (unité, maximum)} contrôlés dans rapport.md, d'après data/limites.yaml (agents/limites.py)."""
+    from agents import limites
+    lim = limites.charger()
+    return {"accroche": ("mots", lim["redacteur.accroche_mots_max"]), "verset": ("mots", lim["affichage.verset_mots_max"]),
+            "titre": ("car", lim["redacteur.titre_car_max"]), "youtube_titre": ("car", lim["redacteur.youtube_titre_car"][1]),
+            "miniature_texte": ("mots", lim["redacteur.miniature_mots"][1]),
+            "bandeau": ("car", lim["affichage.bandeau_car_max"]), "surtitre": ("car", lim["affichage.surtitre_car_max"])}
 
 ENTETE = """# Textes du montage de {video} : UN BLOC PAR CHAPITRE, à relire et corriger avant le rendu.
 # Le notebook ne réécrit jamais une valeur existante : pour qu'il en propose une nouvelle, vide le champ ("") et relance.
@@ -230,8 +236,9 @@ def rediger(cfg, agent, sec, units, serie_tete):
         return brouillon_sans_llm(sec), None, False
     refs = refs_section(units, sec)
     agent.schema = roles.schema_redacteur(refs, avec_serie=bool(serie_tete))
-    demande = roles.demande_redacteur(theme_sans_partie(sec["theme"]), sec.get("description", ""),
-                                      texte_section(units, sec["start"], sec["end"]), refs, serie_tete, exemples_pour(sec))
+    texte = texte_section(units, sec["start"], sec["end"])
+    demande = roles.demande_redacteur(theme_sans_partie(sec["theme"]), sec.get("description", ""), texte, refs,
+                                      serie_tete, exemples_pour(sec), L.notes_pour(texte))
     d = agent.executer(demande, {"refs": refs, "evenement": getattr(cfg, "EVENEMENT", ""), "serie": bool(serie_tete),
                                  "lexique": lexique_de(cfg)}, cle=f"chapitre {sec['id']}")
     if not d:
@@ -302,9 +309,11 @@ def convertir_structure(d, ph):
     if isinstance(ex, list) and len(ex) >= 1:
         i, j = idx(ex[0]), idx(ex[-1])
         i, j = min(i, j), max(i, j)
-        while j + 1 < n and ph[j][1] - ph[i][0] < 6:            # trop court : on ajoute la phrase suivante
+        from agents import limites
+        ea, eb = limites.charger()["monteur.extrait_s"]
+        while j + 1 < n and ph[j][1] - ph[i][0] < ea:           # trop court : on ajoute la phrase suivante
             j += 1
-        while j > i and ph[j][1] - ph[i][0] > 16:                # trop long : on retire la dernière
+        while j > i and ph[j][1] - ph[i][0] > eb:               # trop long : on retire la dernière
             j -= 1
         out["extrait"] = (round(ph[i][0] - 0.15, 1), round(ph[j][1] + 0.35, 1))
         out["extrait_texte"] = " ".join(p[2] for p in ph[i:j + 1])
@@ -564,10 +573,11 @@ def ecrire_dossier(cfg, sec, units, mots, reg, langues=("fr",)):
         "youtube_description, debut (numéro de phrase), extrait ([premier, dernier]), chapitres ([{n, titre}]).",
         "Puis : `python -m montage outputs/<video> --etapes textes` les fusionne (sans écraser un champ déjà rempli).", "",
         "## Consignes du Rédacteur", roles.systeme_redacteur(apprentissage.texte_regles()), "",
-        "## Consignes du Monteur", roles.SYSTEME_MONTEUR, "",
+        "## Consignes du Monteur", roles.systeme_monteur(), "",
         "## Chapitre",
         roles.demande_redacteur(theme_sans_partie(sec["theme"]), sec.get("description", ""), "(voir les phrases ci-dessous)",
-                                refs, serie["titre"] if serie and n > 1 else "", exemples_pour(sec)),
+                                refs, serie["titre"] if serie and n > 1 else "", exemples_pour(sec),
+                                L.notes_pour(" ".join(p[2] for p in ph))),
         f"Série : {serie['titre_court']} · partie {k}/{n}" if serie else "Série : aucune",
         f"Événement : {getattr(cfg, 'EVENEMENT', '')}", "",
         "## Phrases numérotées (heure depuis le début du chapitre)", roles.demande_monteur(ph, mmss), ""])
@@ -664,7 +674,7 @@ def verifier(doc, sections_choisies=(), lexique=None):
     for sid, c in sorted(doc["chapitres"].items()):
         if c.get("publier") is False or (sections_choisies and sid not in sections_choisies):
             continue
-        for champ, (unite, maxi) in LIMITES.items():
+        for champ, (unite, maxi) in limites_rapport().items():
             val = c.get(champ) or ""
             n = len(val.split()) if unite == "mots" else len(val)
             if n > maxi:

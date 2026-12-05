@@ -22,6 +22,12 @@ export async function api<T>(chemin: string, init?: RequestInit & { json?: unkno
   return r.json() as Promise<T>
 }
 
+/** Relance un traitement en échec ou arrêté (reprend à la commande qui a échoué) ; affiche l'erreur éventuelle. */
+export async function reessayer(id: string) {
+  try { await api(`/api/taches/${id}/reessayer`, { method: 'POST' }) }
+  catch (e) { alert(e instanceof Error ? e.message : String(e)) }
+}
+
 export const fichier = (chemin: string) => `/api/fichier?chemin=${encodeURIComponent(chemin)}`
 
 /** Données chargées une fois (et rechargeables) : { donnees, erreur, charge, recharger }. */

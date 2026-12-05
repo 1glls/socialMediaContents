@@ -81,6 +81,13 @@ def duree_transcription(chemin):
         return 0
 
 
+def a_valider(d):
+    """Chapitres que le montage attend de voir validés (montage/validation.py : outputs/<id>/validation.json)."""
+    v = _json(Path(d) / "validation.json", {}) or {}
+    ok = {k for k, x in (v.get("chapitres") or {}).items() if isinstance(x, dict) and x.get("valide")}
+    return [i for i in v.get("demandes") or [] if str(i) not in ok]
+
+
 def fiche(dossier):
     """Résumé d'une vidéo (dossier de outputs/)."""
     d = Path(dossier)
@@ -106,6 +113,7 @@ def fiche(dossier):
         "duree_s": round(sec.get("duration") or duree_transcription(d / "transcript.json")), "date": _date(d / "sections.json") or _date(d / "transcript.json"),
         "modele_themes": (sec.get("params") or {}).get("llm_modele") or (sec.get("params") or {}).get("llm", ""),
         "chapitres": len(sections),
+        "a_valider": a_valider(d),
         "sorties": {
             "transcription": (d / "transcript.json").exists(),
             "themes": bool(sections),
@@ -159,8 +167,8 @@ def detail(dossier):
             "film": rel(films.get(sid)) or (f"archives/{d.name}/montage/{archives[sid]}" if sid in archives else None),
             "film_archive": sid in archives and sid not in films, "miniature": rel(f"{sid:02d}_miniature.jpg"),
             "sous_titres": rel(f"{sid:02d}_sous_titres_youtube.srt"),
-            "youtube_id": entree.get("youtube_id"), "etat_youtube": entree.get("etat"), "publish_at": entree.get("publish_at"),
-            "alerte": rap["chapitres"].get(sid),
+            "youtube_id": entree.get("youtube_id"), "etat_youtube": entree.get("etat"), "publish_at": entree.get("publish_at"), "playlists": entree.get("playlists") or [],
+            "publie_le": entree.get("publie_le"), "alerte": rap["chapitres"].get(sid),
             "accroche": c.get("accroche"), "mot_fort": c.get("mot_fort"), "bandeau": c.get("bandeau"),
             "surtitre": c.get("surtitre"), "corrigeable": sid in chap,
             "problemes": corrections.problemes(sid, rap, relu),
@@ -182,11 +190,18 @@ def videos(racine="outputs"):
     return sorted(out, key=lambda v: v["date"] or "", reverse=True)
 
 
-def totaux(fiches):
+def tokens(chemin=None):
+    """Compteur unique (data/tokens.jsonl) : tous les appels de modèles, quelle que soit la tâche."""
+    from decoupage import consommation
+    return consommation.resume(consommation.lire(chemin))
+
+
+def totaux(fiches, compteur=None):
     s = lambda k: sum(v["sorties"][k] for v in fiches)
+    c = compteur or tokens()
     return {"videos": len(fiches), "heures": round(sum(v["duree_s"] for v in fiches) / 3600, 1),
             "chapitres": sum(v["chapitres"] for v in fiches), "films": s("films"), "publies": s("publies"),
-            "tokens_claude": sum(v["agents"]["tokens_claude"] for v in fiches),
-            "tokens_locaux": sum(v["agents"]["tokens_locaux"] + v.get("tokens_themes", 0) for v in fiches),
+            "tokens_claude": c["claude"], "tokens_locaux": c["local"], "tokens_taches": c["taches"],
+            "appels": c["appels"],
             "chapitres_local": sum(v["agents"]["chapitres_ok_local"] for v in fiches),
             "chapitres_claude": sum(v["agents"]["chapitres_ok_claude"] for v in fiches)}

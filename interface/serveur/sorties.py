@@ -30,11 +30,11 @@ SORTIES = [
      "description": "Par chapitre : titre, titre YouTube, texte de miniature, description, verset, extrait d'ouverture, "
                     "chapitres YouTube (agents locaux, Claude en repli).",
      "fichiers": ["montage/textes.yaml"], "depend": ["themes"], "groupes": ["textes"], "icone": "pen-line",
-     "etapes": ["series", "transcription", "textes"]},
+     "etapes": ["transcription", "correction", "validation", "series", "textes"]},
     {"id": "sous_titres", "pipeline": "montage", "libelle": "Sous-titres",
      "description": "Sous-titres calés sur des phrases complètes, .srt pour YouTube et .ass pour l'incrustation.",
      "fichiers": ["montage/NN_sous_titres_youtube.srt"], "depend": ["textes"], "groupes": ["sous_titres"],
-     "icone": "captions", "etapes": ["series", "transcription", "textes", "sous_titres"]},
+     "icone": "captions", "etapes": ["transcription", "correction", "validation", "series", "textes", "sous_titres"]},
     {"id": "films", "pipeline": "montage", "libelle": "Films montés et miniatures",
      "description": "Vidéo finale de chaque chapitre (extrait, intro de marque, enseignement habillé, ending), miniature "
                     "1280×720 relue par le modèle local (texte douteux réécrit), texte YouTube et rapport de contrôle.",
@@ -54,14 +54,6 @@ MODULES = [
                     "sous-titres animés mot à mot et accroche par-dessus la parole.",
      "options_prevues": ["durée 30 à 90 s", "nombre par chapitre", "style des sous-titres", "recadrage sur l'orateur"],
      "place": "après les films montés"},
-    {"id": "analyste", "libelle": "Agent Analyste", "icone": "brain", "a_venir": True,
-     "description": "Remplace la rédaction des thèmes du découpage par un agent à rôle fixe, validé par le code, comme "
-                    "le Rédacteur et le Monteur.", "options_prevues": ["modèle", "règles de titre"],
-     "place": "chapitres et thèmes"},
-    {"id": "correcteur", "libelle": "Agent Correcteur", "icone": "spell-check", "a_venir": True,
-     "description": "Corrige les fautes de reconnaissance vocale de l'extrait et des sous-titres : glossaire d'abord, "
-                    "petit modèle ensuite, en écartant les phrases mal reconnues.",
-     "options_prevues": ["glossaire", "seuil de confiance Whisper"], "place": "textes et sous-titres"},
     {"id": "controle_visuel", "libelle": "Contrôle visuel", "icone": "scan-eye", "a_venir": True,
      "description": "Les miniatures sont déjà relues (étape « Relecture des miniatures »). Reste à relire de même les "
                     "planches de l'intro et de l'ending, et les visages flous ou mal cadrés.",
@@ -188,7 +180,7 @@ def estimer(plan_, duree_s, chapitres=None):
         temps += duree_s * 0.3
         disque += duree_s * 0.08e-3
     if a_faire("textes"):
-        temps += 360 * n
+        temps += 360 * n + 170 * n                      # textes, et correction de la transcription (Correcteur)
         ram = max(ram, 12)
     if a_faire("sous_titres"):
         temps += 10 * n

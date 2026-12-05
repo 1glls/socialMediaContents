@@ -3,6 +3,7 @@ import gc
 
 import requests
 
+from . import consommation
 from .environment import free_gpu
 from .utils import get_secret, quiet_hf_downloads
 
@@ -37,6 +38,7 @@ class LLMClient:
         r = requests.post(self.ollama + "/api/chat", json=corps, timeout=1800)
         r.raise_for_status()
         d = r.json()
+        consommation.noter("local", cfg.LLM_MODEL, d.get("prompt_eval_count"), d.get("eval_count"))
         self.tokens_max = max(getattr(self, "tokens_max", 0), d.get("prompt_eval_count") or 0)
         self.tokens_total = getattr(self, "tokens_total", 0) + (d.get("prompt_eval_count") or 0) + (d.get("eval_count") or 0)
         return d["message"]["content"]
@@ -120,6 +122,8 @@ class LLMClient:
             enc = {k: v.to(model.device) for k, v in enc.items()}
             with torch.no_grad():
                 out = model.generate(**enc, max_new_tokens=max_tokens, do_sample=False)
+            n_in = enc["input_ids"].shape[1]
+            consommation.noter("local", cfg.LLM_HF_MODEL, n_in, out.shape[1] - n_in)
             return tok.decode(out[0][enc["input_ids"].shape[1]:], skip_special_tokens=True)
         if self.mode == "openai" and getattr(self, "ollama", None):
             return self.ollama_call(prompt, max_tokens)
@@ -128,6 +132,8 @@ class LLMClient:
                               json={"model": cfg.LLM_MODEL, "temperature": 0.2, "max_tokens": max_tokens,
                                     "messages": [{"role": "user", "content": prompt}]})
             r.raise_for_status()
+            u = r.json().get("usage") or {}
+            consommation.noter("local", cfg.LLM_MODEL, u.get("prompt_tokens"), u.get("completion_tokens"))
             return r.json()["choices"][0]["message"]["content"]
         if self.mode == "anthropic":
             r = requests.post(cfg.ANTHROPIC_URL, timeout=600,
@@ -136,5 +142,7 @@ class LLMClient:
                               json={"model": cfg.ANTHROPIC_MODEL, "max_tokens": max_tokens, "temperature": 0.2,
                                     "messages": [{"role": "user", "content": prompt}]})
             r.raise_for_status()
+            u = r.json().get("usage") or {}
+            consommation.noter("claude", cfg.ANTHROPIC_MODEL, u.get("input_tokens"), u.get("output_tokens"))
             return "".join(b.get("text", "") for b in r.json()["content"] if b.get("type") == "text")
         raise RuntimeError("Aucun LLM actif")

@@ -1,5 +1,5 @@
 import { Bot, Clapperboard, HardDrive, ListVideo, MonitorPlay as Youtube } from 'lucide-react'
-import { GraduationCap, Smartphone } from 'lucide-react'
+import { GraduationCap, RotateCcw, Ruler, Smartphone } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api, useApi, useFlux } from '../lib/api'
@@ -42,6 +42,88 @@ function Acces() {
           <li>Pour l’application installable et l’écran hors ligne : <code className="rounded bg-zinc-100 px-1 dark:bg-white/[.06]">sudo tailscale serve --bg 8765</code>, puis ouvrir l’adresse https://… affichée et « Ajouter à l’écran d’accueil ».</li>
         </ol>
       )}
+    </Carte>
+  )
+}
+
+type Limite = { cle: string; groupe: string; libelle: string; aide: string; type: 'entier' | 'intervalle' | 'decimal'
+                defaut: number | [number, number]; min: number; max: number; valeur: number | [number, number] }
+const egal = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b)
+// 16 px : en dessous, l'iPhone zoome dans le champ au toucher
+const nombre = 'h-11 w-[84px] rounded-lg border border-zinc-200 bg-white px-2.5 text-center text-[16px] tabular-nums outline-none focus:border-zinc-400 focus:ring-4 focus:ring-or/15 dark:border-white/10 dark:bg-white/[.03] sm:text-[14px]'
+
+/** Limites des textes (data/limites.yaml) : demandées aux agents et contrôlées par le code. */
+function Limites() {
+  const { donnees, recharger } = useApi<{ limites: Limite[] }>('/api/limites')
+  const [vals, setVals] = useState<Record<string, number | [number, number]>>({})
+  const [etat, setEtat] = useState<{ ton: 'ok' | 'erreur'; texte: string } | null>(null)
+  useEffect(() => { if (donnees) setVals(Object.fromEntries(donnees.limites.map((l) => [l.cle, l.valeur]))) }, [donnees])
+  if (!donnees) return null
+  const modifiees = donnees.limites.filter((l) => vals[l.cle] !== undefined && !egal(vals[l.cle], l.valeur))
+  const groupes = [...new Set(donnees.limites.map((l) => l.groupe))]
+  const lire = (t: string) => (t === '' ? NaN : Number(t.replace(',', '.')))
+  const sauver = async () => {
+    try {
+      await api('/api/limites', { method: 'PUT', json: { valeurs: Object.fromEntries(modifiees.map((l) => [l.cle, vals[l.cle]])) } })
+      await recharger(); setEtat({ ton: 'ok', texte: 'Enregistré : valable pour les prochains traitements.' })
+    } catch (e) { setEtat({ ton: 'erreur', texte: (e as Error).message }) }
+  }
+  return (
+    <Carte className="mt-5 p-5">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 className="flex items-center gap-2 text-[15px] font-semibold"><Ruler className="h-4 w-4 text-zinc-400" />Limites des textes</h2>
+          <p className="mt-1 max-w-2xl text-[12.5px] leading-relaxed text-zinc-500">Chaque valeur est <b>demandée</b> aux agents dans leurs consignes et <b>contrôlée</b> par le code (une réponse hors limite leur est renvoyée), puis vérifiée dans le rapport et à la validation. <code>data/limites.yaml</code></p>
+        </div>
+        <span className="flex items-center gap-2">
+          {etat && <span className={etat.ton === 'ok' ? 'text-[12.5px] text-emerald-700 dark:text-emerald-300' : 'text-[12.5px] text-red-600 dark:text-red-400'}>{etat.texte}</span>}
+          <Bouton variante="principal" className="min-h-[44px]" disabled={!modifiees.length} onClick={sauver}>Enregistrer{modifiees.length ? ` (${modifiees.length})` : ''}</Bouton>
+        </span>
+      </div>
+      <div className="mt-4 grid gap-6 lg:grid-cols-2">
+        {groupes.map((g) => (
+          <div key={g}>
+            <h3 className="mb-1 text-[13.5px] font-semibold">{g}</h3>
+            <div className="divide-y divide-zinc-100 dark:divide-white/[.05]">
+              {donnees.limites.filter((l) => l.groupe === g).map((l) => {
+                const v = vals[l.cle] ?? l.valeur
+                const change = !egal(v, l.valeur)
+                const pas = l.type === 'decimal' ? 0.05 : 1
+                return (
+                  <div key={l.cle} className="py-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-[13.5px] font-medium">{l.libelle}</span>
+                      <span className="flex items-center gap-1.5">
+                        {l.type === 'intervalle' ? (<>
+                          <input type="number" inputMode="numeric" min={l.min} max={l.max} value={Number.isNaN((v as number[])[0]) ? '' : (v as number[])[0]} className={nombre}
+                            onChange={(e) => setVals({ ...vals, [l.cle]: [lire(e.target.value), (v as number[])[1]] })} aria-label={`${l.libelle} : minimum`} />
+                          <span className="text-[13px] text-zinc-400">à</span>
+                          <input type="number" inputMode="numeric" min={l.min} max={l.max} value={Number.isNaN((v as number[])[1]) ? '' : (v as number[])[1]} className={nombre}
+                            onChange={(e) => setVals({ ...vals, [l.cle]: [(v as number[])[0], lire(e.target.value)] })} aria-label={`${l.libelle} : maximum`} />
+                        </>) : (
+                          <input type="number" inputMode={l.type === 'decimal' ? 'decimal' : 'numeric'} step={pas} min={l.min} max={l.max}
+                            value={Number.isNaN(v as number) ? '' : (v as number)} className={nombre}
+                            onChange={(e) => setVals({ ...vals, [l.cle]: lire(e.target.value) })} aria-label={l.libelle} />
+                        )}
+                        {!egal(v, l.defaut) && (
+                          <button type="button" title={`Revenir au défaut (${Array.isArray(l.defaut) ? l.defaut.join(' à ') : l.defaut})`}
+                            onClick={() => setVals({ ...vals, [l.cle]: l.defaut })}
+                            className="grid h-11 w-11 place-items-center rounded-lg text-zinc-400 hover:bg-zinc-100 hover:text-zinc-900 dark:hover:bg-white/[.06] dark:hover:text-white">
+                            <RotateCcw className="h-4 w-4" /></button>
+                        )}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-[12px] leading-relaxed text-zinc-500">
+                      {l.aide}{l.aide ? ' ' : ''}Défaut : {Array.isArray(l.defaut) ? `${l.defaut[0]} à ${l.defaut[1]}` : String(l.defaut).replace('.', ',')} · de {l.min} à {l.max}.
+                      {change && <span className="ml-1 font-medium text-or-fonce dark:text-or">Modifié, non enregistré.</span>}
+                    </p>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        ))}
+      </div>
     </Carte>
   )
 }
@@ -106,7 +188,7 @@ export default function Reglages() {
   const c = d.chaine
   return (
     <>
-      <EnTete titre="Réglages" sous="Valeurs actuelles du projet. On les modifie par traitement (étape Options) ou dans les fichiers indiqués." />
+      <EnTete titre="Réglages" sous="Valeurs actuelles du projet. On les modifie par traitement (étape Options), dans les fichiers indiqués, ou ici pour les limites des textes." />
       <div className="grid gap-5 lg:grid-cols-2">
         <Acces />
         <Carte className="p-5">
@@ -165,6 +247,7 @@ export default function Reglages() {
           {d.series.map((s) => <Ligne key={s.cle} libelle={s.titre_court || s.cle}>{s.episodes} partie{s.episodes > 1 ? 's' : ''}{s.playlist ? ' · playlist' : ''}</Ligne>)}
         </div>
       </Carte>
+      <Limites />
       <Apprentissage />
     </>
   )

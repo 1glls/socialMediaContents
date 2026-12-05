@@ -1,8 +1,10 @@
 """Étapes du pipeline 2, appelées une par une par le notebook `montage_video.ipynb`.
 
     ctx = charger(cfg)          # sections, bornes, réglages de la chaîne, registre des séries
-    etape_series(ctx)           # data/series.yaml (thèmes qui reviennent)
     etape_transcription(ctx)    # mots horodatés de chaque chapitre (Whisper, mis en cache)
+    etape_correction(ctx)       # fautes de reconnaissance vocale : glossaire puis agent Correcteur (NN/corrections.json)
+    etape_validation(ctx)       # ARRÊT tant que thèmes et corrections ne sont pas validés dans l'interface
+    etape_series(ctx)           # data/series.yaml (thèmes qui reviennent), à partir des thèmes validés
     etape_textes(ctx)           # textes.yaml : titres, extrait d'ouverture, début réel, chapitres YouTube (LLM)
     relire(ctx)                 # après TA relecture de textes.yaml
     etape_medias(ctx)           # chants, logo, plan de l'orateur, fonds de l'ending
@@ -27,7 +29,8 @@ from decoupage import progression as prog
 from decoupage.utils import load_json, run, save_json, slugify
 from decoupage.video import video_bounds
 
-from . import animation, assemblage, controle, graphismes, medias, publication, relecture, series, sous_titres, textes
+from . import (animation, assemblage, controle, correction, graphismes, medias, publication, relecture, series,
+               sous_titres, textes, validation)
 
 POLICE_VARIABLE = "studio/assets/fonts/Montserrat.ttf"
 DOSSIER_POLICES = "studio/assets/fonts/statiques"
@@ -78,8 +81,13 @@ def chant(ctx, cle, usage):
 
 
 def mots(ctx, sid):
-    """Mots horodatés (secondes absolues) du chapitre ± 45 s : repris du transcript.json du pipeline 1 s'il a l'heure
-    de chaque mot, sinon transcrits par Whisper."""
+    """Mots horodatés (secondes absolues) du chapitre ± 45 s, corrigés par l'étape `correction` si elle a tourné."""
+    return correction.appliquer(mots_bruts(ctx, sid), correction.lire(dossier(ctx, sid) / "corrections.json"))
+
+
+def mots_bruts(ctx, sid):
+    """Mots tels que transcrits : repris du transcript.json du pipeline 1 s'il a l'heure de chaque mot, sinon
+    transcrits par Whisper (NN/mots.json, jamais modifié)."""
     a, b = ctx.bornes[sid]
     dossier(ctx, sid).mkdir(parents=True, exist_ok=True)
     return sous_titres.transcrire_mots(ctx.cfg.video_dir / "audio.wav", a, b, dossier(ctx, sid) / "mots.json",
@@ -171,6 +179,58 @@ def etape_transcription(ctx):
         t0 = time.time()
         m = mots(ctx, sid)
         print(f"Chapitre {sid} : {len(m)} mots ({time.time() - t0:.0f} s)")
+
+
+def etape_correction(ctx):
+    """Fautes de reconnaissance vocale de chaque chapitre (montage/correction.py) : glossaire, puis agent Correcteur.
+    Refait seulement si mots.json a changé ou avec --force correction."""
+    mode = ctx.chaine.get("sous_titres", {}).get("correction", "local")
+    if mode == "non":
+        print("Correction de la transcription désactivée (sous_titres.correction: non).")
+        return
+    from agents import roles
+    from agents.base import sauver_journal
+    lex = textes.lexique_de(ctx.cfg)
+    if not lex.actif:
+        print("Dictionnaire français absent (spylls / hunspell) : correction impossible, étape sautée.")
+        return
+    langues = ctx.chaine["sous_titres"].get("langues", ["fr"])
+    agent = roles.correcteur() if mode == "local" else None
+    try:
+        for sid in suivre(chapitres(ctx)):
+            brut, chemin = mots_bruts(ctx, sid), dossier(ctx, sid) / "corrections.json"
+            ancien = correction.lire(chemin)
+            deja_valide = ancien and any(e.get("decision") for e in ancien.get("elements", []))
+            if ancien and ancien.get("signature") == correction.signature(brut) and "elements" in ancien and (
+                    deja_valide or ("correction" not in ctx.cfg.FORCE and (agent is None or ancien.get("mode") == "local"))):
+                print(f"Chapitre {sid} : corrections déjà faites {correction.compter(ancien)}"
+                      + (" (validées : gardées même avec --force)" if deja_valide else "") + ".")
+                continue
+            t0 = time.time()
+            theme = textes.theme_sans_partie(ctx.par_id[sid].get("theme", ""))
+            r = correction.corriger(brut, lex, agent, theme, langues, cle=f"chapitre {sid}")
+            correction.ecrire(chemin, {**r, "mode": mode})
+            print(f"Chapitre {sid} : {correction.compter(r)} ({time.time() - t0:.0f} s)", flush=True)
+            for c in correction.appliquees(r)[:12]:
+                print(f"   {c['origine']:<11} « {c['avant']} » → « {c['apres']} »")
+    finally:
+        if agent is not None and agent.journal:
+            sauver_journal(ctx.cfg.montage_dir / "agents_journal.json", agent.journal)
+
+
+def etape_validation(ctx):
+    """Arrêt avant les textes et le rendu tant que les thèmes (Analyste) et les mots douteux (Correcteur) des chapitres
+    à monter ne sont pas validés par l'utilisateur (montage/validation.py, page Validation de l'interface)."""
+    if not ctx.chaine.get("validation", {}).get("actif", True):
+        print("Validation manuelle désactivée (validation.actif: false).")
+        return
+    ids = chapitres(ctx)
+    reste = validation.demander(ctx.cfg.video_dir, ids)
+    if reste:
+        raise validation.AttenteValidation(
+            f"{len(reste)} chapitre(s) à valider ({', '.join(map(str, reste))}) : thèmes et corrections de la "
+            "transcription, dans l'interface (fiche vidéo → Valider). Le montage reprend ensuite.")
+    print(f"Thèmes et corrections validés pour les chapitres {', '.join(map(str, ids))}.")
 
 
 def etape_textes(ctx):
@@ -292,7 +352,8 @@ def etape_sous_titres(ctx):
     for sid in suivre(chapitres(ctx)):
         d, f = bornes_calees(ctx, sid)
         srt = sous_titres.preparer_sous_titres(mots(ctx, sid), d, f, dossier(ctx, sid), reg,
-                                               force="sous_titres" in ctx.cfg.FORCE)
+                                               force="sous_titres" in ctx.cfg.FORCE,
+                                               version=correction.version(correction.lire(dossier(ctx, sid) / "corrections.json")))
         print(f"Chapitre {sid} : {srt}")
 
 
@@ -590,6 +651,10 @@ def etape_controle(ctx):
     alertes = textes.verifier(ctx.doc, ctx.cfg.SECTIONS)
     for sid, msgs in controle.alertes_relecture(ctx.cfg.montage_dir / "relecture.json", par_chapitre).items():
         par_chapitre[sid] = par_chapitre.get(sid, []) + msgs
+    for sid in list(par_chapitre):
+        msg = correction.resume(correction.lire(dossier(ctx, sid) / "corrections.json"))
+        if msg:
+            par_chapitre[sid].append(msg)
     ko = controle.echecs_agents(ctx.cfg.montage_dir / "agents_journal.json",
                                 {sid: c.get("a_reprendre") for sid, c in ctx.doc["chapitres"].items()})
     chemin = ctx.cfg.montage_dir / "rapport.md"

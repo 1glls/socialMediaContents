@@ -1,4 +1,16 @@
-"""Publication YouTube automatique (YouTube Data API v3, gratuite) : envoi en PRIVÉ avec sortie planifiée.
+"""Publication YouTube automatique (YouTube Data API v3, gratuite) : envoi en PRIVÉ, sortie planifiée ou non.
+
+Mode d'envoi (publication.mode dans data/montage_chaine.yaml, ou choisi à chaque envoi dans l'interface) :
+  prive      : reste privé, sans date ; tu publies toi-même dans Studio.
+  delai      : privé, puis public `delai_heures` après l'envoi (48 h par défaut), `par_jour` sorties par jour au plus.
+  calendrier : privé, puis public à `heure`, `par_jour` par jour, à partir de demain (ou de `premier_jour`).
+  dates      : privé, puis public à la date choisie pour chaque chapitre ; un chapitre sans date reste privé sans date.
+Quel que soit le mode, un chapitre présent dans `dates` ({chapitre: "AAAA-MM-JJTHH:MM"}, heure locale de `fuseau`,
+choisie sur sa ligne dans la page Publication) sort à cette date ; les autres suivent le mode.
+Une vidéo envoyée mais pas encore publique change de date avec `changer_date` (page Publication de l'interface).
+Playlists de la chaîne : `playlists_chaine` les lit, `creer_playlist` en crée une ; `playlists` ({chapitre: [id de
+playlist, ...]}) range chaque chapitre envoyé dans les playlists choisies (50 unités chacune), en plus de celle de sa
+série ; `ajouter_playlists` le fait pour un chapitre déjà envoyé.
 
 Tu relis et valides ensuite dans YouTube Studio (titre, description, sous-titres, écran de fin) : rien n'est public
 avant la date `publishAt`, et tu peux la changer ou repasser la vidéo en privé à tout moment.
@@ -32,14 +44,95 @@ DOSSIER_SECRETS = Path.home() / ".config" / "socialMediaContents"
 PORTEES = ["https://www.googleapis.com/auth/youtube.force-ssl", "https://www.googleapis.com/auth/youtube.upload"]
 COUT = {"insert": 1600, "thumbnail": 50, "caption": 400, "playlist": 50, "playlist_item": 50, "update": 50, "list": 1}
 QUOTA_JOUR = 10_000
-DEFAUTS = {"planifier": True, "categorie": "29", "langue": "fr", "heure": "18:00", "fuseau": "Europe/Brussels", "par_jour": 1,
-           "premier_jour": "", "playlists_auto": True, "playlist_visibilite": "public", "pour_enfants": False}
+MODES = ("prive", "delai", "calendrier", "dates")
+DEFAUTS = {"mode": "calendrier", "delai_heures": 48, "categorie": "29", "langue": "fr", "heure": "18:00", "fuseau": "Europe/Brussels", "par_jour": 1,
+           "premier_jour": "", "dates": {}, "playlists": {}, "playlists_auto": True, "playlist_visibilite": "public", "pour_enfants": False}
 RE_A_SUIVRE = re.compile(r"^À suivre : partie \d+.*$", re.M)
 
 
 # --------------------------------------------------------------------------- fonctions pures
 def reglages(chaine):
-    return {**DEFAUTS, **(chaine.get("publication") or {})}
+    """Réglages de publication complétés ; l'ancien `planifier: true/false` vaut mode calendrier / prive."""
+    pub = chaine.get("publication") or {}
+    reg = {**DEFAUTS, **pub}
+    if "mode" not in pub and "planifier" in pub:
+        reg["mode"] = "calendrier" if pub["planifier"] else "prive"
+    reg["mode"] = str(reg["mode"]).strip().lower()
+    if reg["mode"] not in MODES:
+        raise ValueError(f"publication.mode « {reg['mode']} » inconnu : {', '.join(MODES)}")
+    reg["delai_heures"] = float(reg["delai_heures"])
+    if reg["mode"] == "delai" and reg["delai_heures"] < 1:
+        raise ValueError("publication.delai_heures : au moins 1 heure (YouTube refuse une date de sortie passée)")
+    reg["planifier"] = reg["mode"] != "prive"
+    dates = reg["dates"] or {}
+    if isinstance(dates, str):                           # --chaine publication.dates='{"3": "2026-12-10T18:00"}'
+        dates = json.loads(dates) if dates.strip() else {}
+    if not isinstance(dates, dict):
+        raise ValueError("publication.dates : {chapitre: \"AAAA-MM-JJTHH:MM\"} attendu")
+    reg["dates"] = {int(k): en_utc(v, reg["fuseau"]) for k, v in dates.items() if v}
+    pls = reg["playlists"] or {}
+    if isinstance(pls, str):                             # --chaine publication.playlists='{"3": ["PL..."]}'
+        pls = json.loads(pls) if pls.strip() else {}
+    if not isinstance(pls, dict):
+        raise ValueError("publication.playlists : {chapitre: [identifiants de playlist]} attendu")
+    reg["playlists"] = {int(k): playlists_uniques(v if isinstance(v, list) else [v]) for k, v in pls.items() if v}
+    return reg
+
+
+def playlists_uniques(ids, sauf=()):
+    """Identifiants de playlist (ou liens …?list=ID) nettoyés, sans doublon ni ceux de `sauf`, dans l'ordre."""
+    out = []
+    for x in ids:
+        x = str(x or "").strip()
+        pid = id_playlist(x) or (x if re.fullmatch(r"[\w-]{10,64}", x) else "")
+        if pid and pid not in out and pid not in sauf:
+            out.append(pid)
+    return out
+
+
+def en_utc(texte, fuseau):
+    """« 2026-12-10T18:00 » (heure locale de `fuseau`) ou ISO avec Z/décalage → « 2026-12-10T17:00:00Z »."""
+    try:
+        d = datetime.fromisoformat(str(texte).strip().replace(" ", "T").replace("Z", "+00:00"))
+    except ValueError:
+        raise ValueError(f"date de sortie « {texte} » illisible : AAAA-MM-JJTHH:MM attendu") from None
+    if d.tzinfo is None:
+        d = d.replace(tzinfo=ZoneInfo(fuseau))
+    return d.astimezone(timezone.utc).replace(second=0, microsecond=0).strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+MARGE_MIN = 15                                           # YouTube refuse une date de sortie passée
+
+
+def date_possible(publish_at, maintenant=None):
+    """Date de sortie encore acceptable par YouTube (au moins MARGE_MIN minutes dans le futur) ?"""
+    maintenant = maintenant or datetime.now(timezone.utc)
+    return datetime.fromisoformat(publish_at.replace("Z", "+00:00")) >= maintenant + timedelta(minutes=MARGE_MIN)
+
+
+def statut_avec_date(statut, publish_at):
+    """Statut YouTube lu (videos.list part=status) → corps de videos.update : privé, `publishAt` changé (None =
+    privé sans date), les autres réglages gardés (YouTube remet à défaut ceux qu'on n'envoie pas)."""
+    garde = ("embeddable", "license", "publicStatsViewable", "selfDeclaredMadeForKids", "containsSyntheticMedia")
+    out = {k: statut[k] for k in garde if k in statut}
+    out["privacyStatus"] = "private"
+    if publish_at:
+        out["publishAt"] = publish_at
+    return out
+
+
+def apres_delai(deja, reg, maintenant=None):
+    """Date de sortie (ISO 8601 UTC) d'une vidéo envoyée maintenant en mode « delai » : `delai_heures` plus tard,
+    arrondie au quart d'heure suivant, et au moins 24 h / `par_jour` après la dernière sortie déjà planifiée (`deja`)."""
+    maintenant = maintenant or datetime.now(timezone.utc)
+    date = maintenant + timedelta(hours=reg["delai_heures"])
+    if deja:
+        derniere = max(datetime.fromisoformat(d.replace("Z", "+00:00")) for d in deja)
+        date = max(date, derniere + timedelta(hours=24 / max(1, int(reg["par_jour"]))))
+    date = date.astimezone(timezone.utc).replace(second=0, microsecond=0)
+    if date.minute % 15:
+        date += timedelta(minutes=15 - date.minute % 15)
+    return date.strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def tags(hashtags, *mots):
@@ -75,6 +168,17 @@ def creneaux(n, deja, reg, maintenant=None):
         else:
             jour += timedelta(days=1)
     return out
+
+
+def dates_d_envoi(a_envoyer, deja, reg, maintenant=None):
+    """Date de sortie de chaque chapitre à envoyer : celle choisie pour lui (`reg["dates"]`), sinon celle du mode
+    (calendrier : créneaux libres autour des dates choisies ; delai : None ici, calculée juste avant l'envoi)."""
+    fixes = reg["dates"]
+    libres = [sid for sid in a_envoyer if sid not in fixes]
+    auto = {}
+    if reg["mode"] == "calendrier" and libres:
+        auto = dict(zip(libres, creneaux(len(libres), deja + [fixes[s] for s in a_envoyer if s in fixes], reg, maintenant)))
+    return [fixes.get(sid) or auto.get(sid) for sid in a_envoyer]
 
 
 def corps_video(titre, description, tags_, reg, publish_at=None):
@@ -219,8 +323,8 @@ def completer_precedente(yt, ctx, sid, inf, man):
 def etape_publication(ctx, maxi=None):
     """Envoie en privé les chapitres montés pas encore envoyés, dans l'ordre, jusqu'au quota.
 
-    publication.planifier (data/montage_chaine.yaml) : true = sortie planifiée (publishAt, `par_jour` à `heure`) ;
-    false = privé sans date, la vidéo reste privée jusqu'à ce que tu la publies ou la planifies dans Studio."""
+    publication.mode (data/montage_chaine.yaml ou --chaine) : « prive » = sans date, « delai » = public `delai_heures`
+    après l'envoi, « calendrier » = public à `heure`, `par_jour` par jour (voir l'en-tête du module)."""
     from . import pipeline as P
     reg_pub = reglages(ctx.chaine)
     path_man, man = manifest(ctx)
@@ -232,7 +336,7 @@ def etape_publication(ctx, maxi=None):
         print("Publication : rien à envoyer (tout est déjà sur YouTube, ou aucun film monté).")
         return
     deja = [v["publish_at"] for v in man.values() if isinstance(v, dict) and v.get("publish_at")]
-    dates = creneaux(len(a_envoyer), deja, reg_pub) if reg_pub["planifier"] else [None] * len(a_envoyer)
+    dates = dates_d_envoi(a_envoyer, deja, reg_pub)  # « delai » : date calculée au moment de chaque envoi
     yt = service()
     depense = 0
     from decoupage import progression as prog
@@ -242,11 +346,20 @@ def etape_publication(ctx, maxi=None):
         titre, description = P.titre_description(ctx, sid, inf)
         t = tags(ctx.chaine["chaine"].get("hashtags", ""), inf.serie["titre_court"] if inf.en_serie else "",
                  ctx.doc["video"].get("evenement", ""), ctx.doc["video"].get("orateur", ""))
-        cout = COUT["insert"] + COUT["thumbnail"] + COUT["caption"] + COUT["playlist_item"] + COUT["update"]
+        choisies = reg_pub["playlists"].get(sid, [])
+        cout = (COUT["insert"] + COUT["thumbnail"] + COUT["caption"] + COUT["playlist_item"] * (1 + len(choisies))
+                + COUT["update"])
         if depense + cout > QUOTA_JOUR:
             print(f"Quota du jour presque atteint : reprise à la prochaine relance (chapitres restants : "
                   f"{a_envoyer[a_envoyer.index(sid):]}).")
             break
+        if reg_pub["mode"] == "delai" and sid not in reg_pub["dates"]:   # l'envoi prend du temps : date prise juste avant
+            date = apres_delai(deja, reg_pub)
+            deja.append(date)
+        if date and not date_possible(date):            # date choisie déjà passée (ex. reprise après le quota)
+            print(f"Chapitre {sid} : date de sortie {date} passée ou trop proche : envoyé privé SANS date, "
+                  "à reprogrammer dans la page Publication ou dans Studio.")
+            date = None
         sortie = f"sortie planifiée {date}" if date else "sans date de sortie"
         print(f"Chapitre {sid} : envoi « {titre} » ({sortie}) ...", flush=True)
         try:
@@ -268,12 +381,16 @@ def etape_publication(ctx, maxi=None):
                     "videoId": vid, "language": reg_pub["langue"], "name": "Français", "isDraft": False}},
                     media_body=MediaFileUpload(str(srt), mimetype="application/octet-stream")))
                 depense += COUT["caption"]
-            if inf.en_serie:
-                pid = playlist_de_serie(yt, ctx, inf.cle, reg_pub)
-                if pid:
-                    executer(yt.playlistItems().insert(part="snippet", body={"snippet": {
-                        "playlistId": pid, "resourceId": {"kind": "youtube#video", "videoId": vid}}}))
-                    depense += COUT["playlist_item"]
+            serie = playlist_de_serie(yt, ctx, inf.cle, reg_pub) if inf.en_serie else None
+            if serie:
+                executer(yt.playlistItems().insert(part="snippet", body={"snippet": {
+                    "playlistId": serie, "resourceId": {"kind": "youtube#video", "videoId": vid}}}))
+                depense += COUT["playlist_item"]
+            ajoutees = ranger(yt, vid, playlists_uniques(choisies, sauf=[serie]))
+            depense += COUT["playlist_item"] * len(choisies)
+            if serie or ajoutees:
+                entree["playlists"] = [p for p in [serie, *ajoutees] if p]
+                path_man.write_text(json.dumps(man, ensure_ascii=False, indent=1), encoding="utf-8")
             depense += completer_precedente(yt, ctx, sid, inf, man)
             print(f"   https://youtu.be/{vid} · privé, {sortie}")
         except QuotaAtteint:
@@ -305,6 +422,8 @@ def synchroniser(ctx):
             continue
         man[sid].update({"etat": it["status"]["privacyStatus"], "publish_at": it["status"].get("publishAt", man[sid].get("publish_at")),
                          "description_en_ligne": it["snippet"]["description"]})
+        if it["status"]["privacyStatus"] == "public":
+            man[sid]["publie_le"] = it["snippet"].get("publishedAt")
         c = ctx.doc["chapitres"].setdefault(int(sid), {})
         if it["snippet"]["title"] != c.get("youtube_titre"):
             print(f"Chapitre {sid} : titre repris de YouTube « {it['snippet']['title']} »")
@@ -315,7 +434,8 @@ def synchroniser(ctx):
 
 
 def appliquer_etats(man, vus):
-    """Met à jour statut et date de sortie dans un manifest d'après {youtube_id: status} ; True si changé."""
+    """Met à jour statut, date de sortie et date de publication (`publie_le`, vidéo publique : snippet.publishedAt)
+    dans un manifest d'après {youtube_id: status (+ "publishedAt")} ; True si changé."""
     change = False
     for v in man.values():
         if not isinstance(v, dict) or not v.get("youtube_id"):
@@ -323,15 +443,108 @@ def appliquer_etats(man, vus):
         st = vus.get(v["youtube_id"])
         nouveau = ({"etat": "supprimée ou introuvable"} if st is None else
                    {"etat": st.get("privacyStatus"), "publish_at": st.get("publishAt", v.get("publish_at"))})
+        if st and st.get("privacyStatus") == "public" and st.get("publishedAt"):
+            nouveau["publie_le"] = st["publishedAt"]
         if any(v.get(k) != x for k, x in nouveau.items()):
             v.update(nouveau)
             change = True
     return change
 
 
+def ranger(yt, vid, pids):
+    """Ajoute la vidéo à chaque playlist ; une playlist supprimée ou refusée n'arrête pas l'envoi. → ids ajoutés."""
+    from googleapiclient.errors import HttpError
+    ok = []
+    for pid in pids:
+        try:
+            executer(yt.playlistItems().insert(part="snippet", body={"snippet": {
+                "playlistId": pid, "resourceId": {"kind": "youtube#video", "videoId": vid}}}))
+            ok.append(pid)
+            print(f"   ajoutée à la playlist {pid}")
+        except HttpError as e:
+            print(f"   playlist {pid} : ajout refusé ({e.resp.status}), vidéo envoyée quand même")
+    return ok
+
+
+def playlists_chaine():
+    """Playlists de la chaîne connectée (1 unité par lot de 50), triées par titre."""
+    yt = service(interactif=False)
+    out, page = [], None
+    while True:
+        rep = executer(yt.playlists().list(part="snippet,status,contentDetails", mine=True, maxResults=50, pageToken=page))
+        for it in rep.get("items", []):
+            mini = (it["snippet"].get("thumbnails") or {}).get("medium") or (it["snippet"].get("thumbnails") or {}).get("default") or {}
+            out.append({"id": it["id"], "titre": it["snippet"]["title"], "visibilite": it["status"]["privacyStatus"],
+                        "videos": it["contentDetails"].get("itemCount", 0), "miniature": mini.get("url")})
+        page = rep.get("nextPageToken")
+        if not page:
+            return sorted(out, key=lambda p: p["titre"].lower())
+
+
+def creer_playlist(titre, visibilite="public", description="", langue="fr"):
+    """Crée une playlist sur la chaîne (50 unités) ; renvoie sa description comme `playlists_chaine`."""
+    titre = (titre or "").strip()
+    if not titre:
+        raise ValueError("titre de la playlist vide")
+    if len(titre) > 150:
+        raise ValueError("titre de la playlist trop long (150 caractères au plus)")
+    if visibilite not in ("public", "unlisted", "private"):
+        raise ValueError(f"visibilité « {visibilite} » inconnue : public, unlisted ou private")
+    yt = service(interactif=False)
+    rep = executer(yt.playlists().insert(part="snippet,status", body={
+        "snippet": {"title": titre, "description": (description or "").strip()[:5000], "defaultLanguage": langue},
+        "status": {"privacyStatus": visibilite}}))
+    return {"id": rep["id"], "titre": titre, "visibilite": visibilite, "videos": 0, "miniature": None}
+
+
+def ajouter_playlists(video_dir, sid, pids):
+    """Range un chapitre déjà envoyé dans des playlists (50 unités chacune) ; note-les dans manifest.json."""
+    p = Path(video_dir) / "montage" / "manifest.json"
+    man = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+    vid = (man.get(str(sid)) or {}).get("youtube_id")
+    if not vid:
+        raise ValueError(f"chapitre {sid} : pas encore envoyé sur YouTube")
+    deja = man[str(sid)].get("playlists") or []
+    nouvelles = playlists_uniques(pids, sauf=deja)
+    if not nouvelles:
+        return man[str(sid)]
+    ok = ranger(service(interactif=False), vid, nouvelles)
+    if not ok:
+        raise ValueError("YouTube a refusé l'ajout (playlist supprimée ?)")
+    man = json.loads(p.read_text(encoding="utf-8"))
+    man[str(sid)]["playlists"] = deja + ok
+    p.write_text(json.dumps(man, ensure_ascii=False, indent=1), encoding="utf-8")
+    return man[str(sid)]
+
+
+def changer_date(video_dir, sid, publish_at):
+    """Change la date de sortie d'un chapitre envoyé mais pas encore public (None = privé sans date).
+    Coût : 1 (lecture du statut) + 50 (videos.update) unités. Met manifest.json à jour ; renvoie son entrée."""
+    p = Path(video_dir) / "montage" / "manifest.json"
+    man = json.loads(p.read_text(encoding="utf-8")) if p.exists() else {}
+    entree = man.get(str(sid)) or {}
+    vid = entree.get("youtube_id")
+    if not vid:
+        raise ValueError(f"chapitre {sid} : pas encore envoyé sur YouTube")
+    if publish_at and not date_possible(publish_at):
+        raise ValueError(f"date de sortie passée ou dans moins de {MARGE_MIN} minutes")
+    yt = service(interactif=False)
+    rep = executer(yt.videos().list(part="status", id=vid))
+    if not rep.get("items"):
+        raise ValueError("vidéo introuvable sur YouTube (supprimée ?)")
+    statut = rep["items"][0]["status"]
+    if statut.get("privacyStatus") != "private":
+        raise ValueError(f"vidéo déjà {statut.get('privacyStatus')} : sa date de sortie ne se change plus")
+    nouveau = executer(yt.videos().update(part="status", body={"id": vid, "status": statut_avec_date(statut, publish_at)}))
+    man = json.loads(p.read_text(encoding="utf-8"))                # relu : un envoi en cours n'est pas écrasé
+    man[str(sid)].update({"etat": "private", "publish_at": nouveau.get("status", {}).get("publishAt")})
+    p.write_text(json.dumps(man, ensure_ascii=False, indent=1), encoding="utf-8")
+    return man[str(sid)]
+
+
 def actualiser_etats(racine="outputs"):
     """Relit le statut (privé, public, planifié...) de toutes les vidéos envoyées, sans toucher aux textes.
-    Coût : 1 unité de quota par lot de 50 vidéos. Sans fenêtre de connexion (appelé par l'interface)."""
+    Coût : 1 unité de quota par lot de 50 vidéos (part snippet,status : même coût). Sans fenêtre de connexion (appelé par l'interface)."""
     chemins = sorted(Path(racine).glob("*/montage/manifest.json"))
     ids = sorted({v["youtube_id"] for p in chemins for v in json.loads(p.read_text(encoding="utf-8")).values()
                   if isinstance(v, dict) and v.get("youtube_id")})
@@ -340,8 +553,8 @@ def actualiser_etats(racine="outputs"):
     yt = service(interactif=False)
     vus = {}
     for i in range(0, len(ids), 50):
-        rep = executer(yt.videos().list(part="status", id=",".join(ids[i:i + 50])))
-        vus.update({it["id"]: it["status"] for it in rep.get("items", [])})
+        rep = executer(yt.videos().list(part="snippet,status", id=",".join(ids[i:i + 50])))
+        vus.update({it["id"]: {**it["status"], "publishedAt": it["snippet"].get("publishedAt")} for it in rep.get("items", [])})
     for p in chemins:                                  # relu après l'appel : un envoi en cours n'est pas écrasé
         man = json.loads(p.read_text(encoding="utf-8"))
         if appliquer_etats(man, vus):

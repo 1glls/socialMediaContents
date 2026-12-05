@@ -1,10 +1,11 @@
 import clsx from 'clsx'
-import { ArrowRight, Clapperboard, Clock3, Cpu, Film, Layers3, Plus, Sparkles, MonitorPlay as Youtube } from 'lucide-react'
+import { ArrowRight, Clapperboard, ClipboardCheck, Clock3, Cpu, Film, Layers3, Plus, RotateCcw, Sparkles, MonitorPlay as Youtube } from 'lucide-react'
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { Link, useNavigate } from 'react-router-dom'
-import { api, useApi, useFlux } from '../lib/api'
+import { api, reessayer, useApi, useFlux } from '../lib/api'
 import { chargeCpu, compact, date, duree, go, nombre } from '../lib/format'
 import type { Fiche, Totaux } from '../lib/types'
+import { Archivage } from '../ui/Archivage'
 import { Badge, Barre, Bouton, Carte, Chargement, EnTete, Erreur, Jauge, Ligne, Tuile, Vide } from '../ui'
 
 function Pastille({ ok, partiel, libelle }: { ok: boolean; partiel?: boolean; libelle: string }) {
@@ -36,6 +37,9 @@ export default function Dashboard() {
   const tache = flux?.taches.find((x) => x.etat === 'en_cours')
   const ext = flux?.actives?.[0]
   const brut = flux?.externes?.[0]
+  const enFile = flux?.taches.some((x) => x.etat === 'en_cours' || x.etat === 'en_attente')
+  const derniere = flux?.taches.filter((x) => x.etat !== 'en_cours' && x.etat !== 'en_attente').at(-1)
+  const avortee = !enFile && derniere && (derniere.etat === 'echec' || derniere.etat === 'annule') ? derniere : null
 
   const graphe = (donnees?.videos ?? []).slice().reverse().map((v) => ({
     nom: v.titre.replace('CPJ 2026 · ', ''), Chapitres: v.chapitres, Films: v.sorties.films, Publiés: v.sorties.publies,
@@ -53,6 +57,29 @@ export default function Dashboard() {
             <span className="flex items-center gap-1 text-[13px] text-zinc-500">Voir <ArrowRight className="h-4 w-4" /></span>
           </Carte>
         </Link>
+      )}
+      {(donnees?.videos ?? []).filter((v) => v.a_valider?.length).map((v) => (
+        <Link key={v.id} to={`/videos/${v.id}/validation`} className="mb-4 block">
+          <Carte className="flex flex-wrap items-center justify-between gap-3 border-amber-300 bg-amber-50/60 p-5 dark:border-amber-500/30 dark:bg-amber-500/[.05]">
+            <div className="flex min-w-0 items-center gap-3"><ClipboardCheck className="h-5 w-5 shrink-0 text-amber-700 dark:text-amber-300" />
+              <span className="min-w-0 text-[14.5px] font-medium">{v.titre} : {v.a_valider!.length} chapitre{v.a_valider!.length > 1 ? 's' : ''} à valider avant le rendu</span></div>
+            <span className="flex items-center gap-1 text-[13.5px] font-medium text-amber-800 dark:text-amber-200">Valider <ArrowRight className="h-4 w-4" /></span>
+          </Carte>
+        </Link>
+      ))}
+      {avortee && (
+        <Carte className="mb-6 flex flex-wrap items-center justify-between gap-3 border-red-300 p-5 dark:border-red-500/40">
+          <div className="min-w-0">
+            <div className="flex items-center gap-3"><Badge ton="erreur">{avortee.etat === 'echec' ? 'Échec' : 'Arrêté'}</Badge>
+              <span className="truncate text-[14.5px] font-medium">Dernier traitement : {avortee.titre}</span></div>
+            {avortee.message && <div className="mt-1.5 truncate text-[13px] text-red-600 dark:text-red-400">{avortee.message}</div>}
+          </div>
+          <div className="flex gap-2">
+            <Bouton taille="sm" onClick={() => nav('/suivi')}>Voir</Bouton>
+            <Bouton taille="sm" variante="principal" onClick={() => reessayer(avortee.id)}
+              title="Reprend à la commande qui s'est arrêtée"><RotateCcw className="h-3.5 w-3.5" />Réessayer</Bouton>
+          </div>
+        </Carte>
       )}
       {(tache || ext) && (() => {
         const pct = tache ? tache.pourcentage : ext!.pourcentage
@@ -92,8 +119,8 @@ export default function Dashboard() {
 
           <Carte className="mt-4 p-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <h2 className="titre-section flex items-center gap-2"><Sparkles className="h-3.5 w-3.5" />Rédaction par IA</h2>
-              <span className="text-[12.5px] text-zinc-500">Tokens traités : découpage (thèmes) et textes YouTube</span>
+              <h2 className="titre-section flex items-center gap-2"><Sparkles className="h-3.5 w-3.5" />Utilisation des modèles IA</h2>
+              <span className="text-[12.5px] text-zinc-500">Tous les appels, quelle que soit la tâche</span>
             </div>
             <div className="mt-4 grid gap-5 sm:grid-cols-2">
               <div className="flex items-start gap-3">
@@ -101,7 +128,7 @@ export default function Dashboard() {
                 <div>
                   <div className="text-[13px] text-zinc-500">IA locale (ministral, gratuite)</div>
                   <div className="text-[26px] font-semibold leading-tight tracking-[-0.02em] tabular-nums">{compact(t.tokens_locaux)}</div>
-                  <div className="text-[12.5px] text-emerald-700 dark:text-emerald-400">tokens économisés · {t.chapitres_local} chapitre(s) rédigé(s) en local</div>
+                  <div className="text-[12.5px] text-emerald-700 dark:text-emerald-400">tokens traités gratuitement · {nombre(t.appels?.local)} appel(s) · {t.chapitres_local} chapitre(s) rédigé(s) en local</div>
                 </div>
               </div>
               <div className="flex items-start gap-3">
@@ -109,7 +136,7 @@ export default function Dashboard() {
                 <div>
                   <div className="text-[13px] text-zinc-500">Claude (repli, abonnement)</div>
                   <div className="text-[26px] font-semibold leading-tight tracking-[-0.02em] tabular-nums">{compact(t.tokens_claude)}</div>
-                  <div className="text-[12.5px] text-zinc-500">tokens consommés · {t.chapitres_claude} chapitre(s) rédigé(s) par Claude</div>
+                  <div className="text-[12.5px] text-zinc-500">tokens consommés · {nombre(t.appels?.claude)} appel(s) · {t.chapitres_claude} chapitre(s) rédigé(s) par Claude</div>
                 </div>
               </div>
             </div>
@@ -119,7 +146,21 @@ export default function Dashboard() {
                   <div className="bg-gradient-to-r from-ambre to-or" style={{ width: `${100 * t.tokens_locaux / (t.tokens_locaux + t.tokens_claude)}%` }} />
                   <div className="bg-terre" style={{ width: `${100 * t.tokens_claude / (t.tokens_locaux + t.tokens_claude)}%` }} />
                 </div>
-                <div className="mt-1.5 text-[12px] text-zinc-500">{Math.round(100 * t.tokens_locaux / (t.tokens_locaux + t.tokens_claude))} % du travail de rédaction fait en local</div>
+                <div className="mt-1.5 text-[12px] text-zinc-500">{Math.round(100 * t.tokens_locaux / (t.tokens_locaux + t.tokens_claude))} % des tokens traités en local</div>
+              </div>
+            )}
+            {(t.tokens_taches ?? []).length > 0 && (
+              <div className="mt-5 divide-y divide-zinc-100 border-t border-zinc-100 dark:divide-white/[.05] dark:border-white/[.05]">
+                <div className="grid grid-cols-[1fr_auto_auto] gap-x-6 py-2 text-[11.5px] uppercase tracking-wide text-zinc-500">
+                  <span>Tâche</span><span className="w-20 text-right">Local</span><span className="w-20 text-right">Claude</span>
+                </div>
+                {t.tokens_taches.map((x) => (
+                  <div key={x.tache} className="grid grid-cols-[1fr_auto_auto] items-center gap-x-6 py-2 text-[13px]">
+                    <span className="truncate">{x.tache}</span>
+                    <span className="w-20 text-right tabular-nums">{x.local ? compact(x.local) : '—'}</span>
+                    <span className={clsx('w-20 text-right tabular-nums', x.claude ? 'text-terre' : 'text-zinc-400')}>{x.claude ? compact(x.claude) : '—'}</span>
+                  </div>
+                ))}
               </div>
             )}
           </Carte>
@@ -225,6 +266,7 @@ export default function Dashboard() {
             ) : <div className="p-5"><Vide titre="Aucune vidéo traitée" texte="Lance un premier traitement à partir d’un fichier ou d’un lien YouTube." /></div>}
             <div className="px-5 pb-4 pt-2 text-[12px] text-zinc-400">{nombre(t.chapitres)} chapitres au total.</div>
           </Carte>
+          <Archivage />
         </>
       )}
     </>

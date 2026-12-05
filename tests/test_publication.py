@@ -1,5 +1,6 @@
 """Tests de la publication YouTube sans réseau : planning, tags, ligne « À suivre », corps de la requête."""
 from datetime import datetime, timezone
+import pytest
 
 from montage import publication as Pub
 
@@ -51,3 +52,92 @@ def test_corps_video_prive_sans_date():
 def test_reglages_planifier_par_defaut():
     assert Pub.reglages({})["planifier"] is True
     assert Pub.reglages({"publication": {"planifier": False}})["planifier"] is False
+
+
+def test_mode_par_defaut_et_ancien_reglage_planifier():
+    assert Pub.reglages({})["mode"] == "calendrier"
+    assert Pub.reglages({"publication": {"planifier": False}})["mode"] == "prive"
+    assert Pub.reglages({"publication": {"planifier": True}})["mode"] == "calendrier"
+    reg = Pub.reglages({"publication": {"planifier": False, "mode": "delai"}})   # mode prime (option d'un envoi)
+    assert reg["mode"] == "delai" and reg["planifier"] is True and reg["delai_heures"] == 48
+
+
+def test_mode_inconnu_ou_delai_trop_court_refuse():
+    import pytest
+    with pytest.raises(ValueError):
+        Pub.reglages({"publication": {"mode": "public"}})
+    with pytest.raises(ValueError):
+        Pub.reglages({"publication": {"mode": "delai", "delai_heures": 0}})
+
+
+def test_apres_delai_48h_arrondi_au_quart_d_heure():
+    reg = Pub.reglages({"publication": {"mode": "delai", "delai_heures": 48}})
+    maintenant = datetime(2026, 12, 1, 10, 7, 30, tzinfo=timezone.utc)
+    assert Pub.apres_delai([], reg, maintenant) == "2026-12-03T10:15:00Z"
+    assert Pub.apres_delai(["2026-11-20T17:00:00Z"], reg, maintenant) == "2026-12-03T10:15:00Z"   # date passée : ignorée
+
+
+def test_apres_delai_espace_les_envois_groupes_selon_par_jour():
+    reg = Pub.reglages({"publication": {"mode": "delai", "delai_heures": 48, "par_jour": 2}})
+    maintenant = datetime(2026, 12, 1, 10, 0, tzinfo=timezone.utc)
+    deja = []
+    for _ in range(3):
+        deja.append(Pub.apres_delai(deja, reg, maintenant))
+    assert deja == ["2026-12-03T10:00:00Z", "2026-12-03T22:00:00Z", "2026-12-04T10:00:00Z"]
+
+
+def test_mode_dates_heure_locale_vers_utc():
+    reg = Pub.reglages({"publication": {"mode": "dates", "fuseau": "Europe/Brussels",
+                                        "dates": {"3": "2026-12-10T18:00", 4: "2026-07-01T09:30", "5": ""}}})
+    assert reg["dates"] == {3: "2026-12-10T17:00:00Z", 4: "2026-07-01T07:30:00Z"}
+
+
+def test_mode_dates_depuis_la_ligne_de_commande_et_date_illisible():
+    reg = Pub.reglages({"publication": {"mode": "dates", "dates": '{"2": "2026-12-10T18:00Z"}'}})
+    assert reg["dates"] == {2: "2026-12-10T18:00:00Z"}
+    with pytest.raises(ValueError):
+        Pub.reglages({"publication": {"mode": "dates", "dates": {"2": "demain soir"}}})
+
+
+def test_date_possible_refuse_le_passe_et_l_immediat():
+    maintenant = datetime(2026, 12, 4, 12, 0, tzinfo=timezone.utc)
+    assert Pub.date_possible("2026-12-04T12:30:00Z", maintenant)
+    assert not Pub.date_possible("2026-12-04T12:05:00Z", maintenant)
+    assert not Pub.date_possible("2026-12-03T18:00:00Z", maintenant)
+
+
+def test_statut_avec_date_garde_les_reglages_et_retire_la_date():
+    statut = {"privacyStatus": "private", "publishAt": "2026-12-10T17:00:00Z", "embeddable": True,
+              "selfDeclaredMadeForKids": False, "license": "youtube", "uploadStatus": "processed"}
+    assert Pub.statut_avec_date(statut, "2026-12-12T17:00:00Z") == {
+        "embeddable": True, "license": "youtube", "selfDeclaredMadeForKids": False,
+        "privacyStatus": "private", "publishAt": "2026-12-12T17:00:00Z"}
+    assert "publishAt" not in Pub.statut_avec_date(statut, None)
+
+
+def test_option_dates_passee_en_json_et_cachee():
+    from interface.serveur import options as O
+    args = O.arguments({"publication.mode": "dates", "publication.dates": {"3": "2026-12-10T18:00"}}, "montage")
+    assert args == ["--chaine", "publication.mode=dates", "--chaine", 'publication.dates={"3": "2026-12-10T18:00"}']
+    assert next(o for o in O.OPTIONS if o["id"] == "publication.dates")["niveau"] == "cache"
+
+
+def test_date_choisie_passe_avant_le_mode():
+    maintenant = datetime(2026, 11, 23, 10, 0, tzinfo=timezone.utc)
+    reg = Pub.reglages({"publication": {"mode": "calendrier", "heure": "18:00", "par_jour": 1,
+                                        "dates": {"2": "2026-11-24T20:00"}}})
+    # le chapitre 2 garde sa date ; 1 et 3 prennent les jours libres suivants (le 24 est déjà pris)
+    assert Pub.dates_d_envoi([1, 2, 3], [], reg, maintenant) == [
+        "2026-11-25T17:00:00Z", "2026-11-24T19:00:00Z", "2026-11-26T17:00:00Z"]
+    reg_delai = Pub.reglages({"publication": {"mode": "delai", "dates": {"2": "2026-11-24T20:00"}}})
+    assert Pub.dates_d_envoi([1, 2], [], reg_delai, maintenant) == [None, "2026-11-24T19:00:00Z"]
+
+
+def test_playlists_par_chapitre_nettoyees():
+    reg = Pub.reglages({"publication": {"playlists": {
+        "3": ["PLabcdefghij123", "https://www.youtube.com/playlist?list=PLabcdefghij123", "pas un id"],
+        "4": "PLzzzzzzzzzzzz", "5": []}}})
+    assert reg["playlists"] == {3: ["PLabcdefghij123"], 4: ["PLzzzzzzzzzzzz"]}
+    assert Pub.playlists_uniques(["PLserie0000001", "PLautre0000002"], sauf=["PLserie0000001"]) == ["PLautre0000002"]
+    reg_cli = Pub.reglages({"publication": {"playlists": '{"2": ["PLabcdefghij123"]}'}})
+    assert reg_cli["playlists"] == {2: ["PLabcdefghij123"]}

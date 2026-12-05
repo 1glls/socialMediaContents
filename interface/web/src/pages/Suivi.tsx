@@ -1,15 +1,21 @@
 import clsx from 'clsx'
-import { Bot, Check, ChevronDown, CircleAlert, Clock3, Cpu, FileText, Loader2, Square, Terminal, Trash2, X } from 'lucide-react'
+import { Bot, Check, ChevronDown, CircleAlert, ClipboardCheck, Clock3, Cpu, FileText, ListOrdered, Loader2, RotateCcw, Square, Terminal, Trash2, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { api, useFlux } from '../lib/api'
+import { api, reessayer, useFlux } from '../lib/api'
 import { chargeCpu, depuis, duree, go, heureDe } from '../lib/format'
 import type { Execution, Systeme, Tache } from '../lib/types'
 import { Badge, Barre, Bouton, Carte, EnTete, Ligne, Vide } from '../ui'
 
 const ETATS: Record<Tache['etat'], { l: string; ton: 'actif' | 'neutre' | 'ok' | 'erreur' | 'attention' }> = {
   en_cours: { l: 'En cours', ton: 'actif' }, en_attente: { l: 'En attente', ton: 'neutre' }, fini: { l: 'Terminé', ton: 'ok' },
-  echec: { l: 'Échec', ton: 'erreur' }, annule: { l: 'Annulé', ton: 'attention' },
+  echec: { l: 'Échec', ton: 'erreur' }, annule: { l: 'Annulé', ton: 'attention' }, a_valider: { l: 'À valider', ton: 'attention' },
+}
+
+/** Vidéo (dossier de outputs/) de la commande en cours d'un traitement. */
+export const videoDe = (t: Tache) => {
+  const argv = t.commandes[Math.min(t.index, t.commandes.length - 1)]?.argv ?? []
+  return argv.map((a) => a.match(/^outputs\/([^/]+)\/?$/)?.[1]).find(Boolean) ?? t.projet?.split('/').pop() ?? ''
 }
 
 function Frise({ ex }: { ex: Execution }) {
@@ -22,8 +28,9 @@ function Frise({ ex }: { ex: Execution }) {
             s.etat === 'fait' && 'border-emerald-500 bg-emerald-500 text-white',
             s.etat === 'en_cours' && 'border-or bg-or-pale text-or-fonce dark:bg-or/15 dark:text-or',
             s.etat === 'echec' && 'border-red-500 bg-red-500 text-white',
+            s.etat === 'attente' && 'border-amber-500 bg-amber-500 text-white',
             s.etat === 'a_venir' && 'border-zinc-200 bg-white text-zinc-400 dark:border-white/10 dark:bg-transparent')}>
-            {s.etat === 'fait' ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : s.etat === 'en_cours' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : s.etat === 'echec' ? <X className="h-3.5 w-3.5" /> : i + 1}
+            {s.etat === 'fait' ? <Check className="h-3.5 w-3.5" strokeWidth={3} /> : s.etat === 'en_cours' ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : s.etat === 'echec' ? <X className="h-3.5 w-3.5" /> : s.etat === 'attente' ? <Clock3 className="h-3.5 w-3.5" /> : i + 1}
           </span>
           <div className="min-w-0 flex-1">
             <div className="flex items-center justify-between gap-3">
@@ -54,6 +61,8 @@ function Modeles({ ex, sys }: { ex?: Execution; sys?: Systeme }) {
   if (inf.vecteurs) lignes.push(['Sujets', String(inf.vecteurs)])
   if (inf.modele) lignes.push(['Modèle local', `${inf.modele}${inf.contexte ? ` · contexte ${inf.contexte}` : ''}`])
   if (inf.claude_chapitres) lignes.push(['Repli Claude', `${inf.claude_chapitres} chapitre(s) · ${inf.claude_tokens ?? 0} tokens`])
+  if (inf.tokens_locaux || inf.tokens_claude)
+    lignes.push(['Tokens', `${Number(inf.tokens_locaux ?? 0).toLocaleString('fr-BE')} local · ${Number(inf.tokens_claude ?? 0).toLocaleString('fr-BE')} Claude`])
   if (inf.encodeur) lignes.push(['Encodage', String(inf.encodeur)])
   return (
     <div>
@@ -111,8 +120,12 @@ function Journal({ id }: { id: string }) {
   )
 }
 
-function CarteTache({ t, sys }: { t: Tache; sys?: Systeme }) {
-  const [journal, setJournal] = useState(t.etat === 'en_cours')
+const avorte = (t: Tache) => t.etat === 'echec' || t.etat === 'annule'
+
+function CarteTache({ t, sys, ouverte }: { t: Tache; sys?: Systeme; ouverte?: boolean }) {
+  const [journal, setJournal] = useState(t.etat === 'en_cours' || !!ouverte)
+  const [envoi, setEnvoi] = useState(false)
+  const relancer = async () => { setEnvoi(true); await reessayer(t.id); setEnvoi(false) }
   const nav = useNavigate()
   const ex = t.executions[t.executions.length - 1]
   const actif = t.etat === 'en_cours'
@@ -122,13 +135,18 @@ function CarteTache({ t, sys }: { t: Tache; sys?: Systeme }) {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="min-w-0">
           <div className="flex flex-wrap items-center gap-2"><Badge ton={ETATS[t.etat].ton} point={actif}>{ETATS[t.etat].l}</Badge>
-            <span className="text-[12.5px] text-zinc-500">{t.commandes.length > 1 ? `commande ${Math.min(t.index + 1, t.commandes.length)} / ${t.commandes.length} · ` : ''}{t.commandes[Math.min(t.index, t.commandes.length - 1)]?.libelle}</span></div>
+            <span className="text-[12.5px] text-zinc-500">{t.commandes.length > 1 ? `commande ${Math.min(t.index + 1, t.commandes.length)} / ${t.commandes.length} · ` : ''}{t.commandes[Math.min(t.index, t.commandes.length - 1)]?.libelle}{(t.tentatives ?? 1) > 1 ? ` · tentative ${t.tentatives}` : ''}</span></div>
           <h2 className="mt-2 truncate text-[18px] font-semibold tracking-[-0.01em]">{t.titre}</h2>
           <div className="mt-0.5 truncate text-[12.5px] text-zinc-500">{t.source}</div>
         </div>
         <div className="flex gap-2">
           {t.projet && <Bouton taille="sm" onClick={() => nav(`/videos/${t.projet!.split('/').pop()}`)}><FileText className="h-3.5 w-3.5" />Fiche</Bouton>}
-          {(actif || t.etat === 'en_attente') ? <Bouton taille="sm" variante="danger" onClick={annuler}><Square className="h-3.5 w-3.5" />Arrêter</Bouton>
+          {t.etat === 'a_valider' && videoDe(t) && <Bouton taille="sm" variante="principal" onClick={() => nav(`/videos/${videoDe(t)}/validation`)}>
+            <ClipboardCheck className="h-3.5 w-3.5" />Valider</Bouton>}
+          {avorte(t) && <Bouton taille="sm" variante={t.etat === 'echec' ? 'principal' : 'secondaire'} disabled={envoi} onClick={relancer}
+            title="Relance ce traitement à partir de la commande qui s'est arrêtée (les commandes déjà finies ne sont pas refaites)">
+            <RotateCcw className="h-3.5 w-3.5" />Réessayer</Bouton>}
+          {(actif || t.etat === 'en_attente' || t.etat === 'a_valider') ? <Bouton taille="sm" variante="danger" onClick={annuler}><Square className="h-3.5 w-3.5" />Arrêter</Bouton>
             : <Bouton taille="sm" variante="fantome" onClick={annuler}><Trash2 className="h-3.5 w-3.5" /></Bouton>}
         </div>
       </div>
@@ -145,7 +163,7 @@ function CarteTache({ t, sys }: { t: Tache; sys?: Systeme }) {
         {ex?.erreur && <div className="mt-3 text-[13px] text-red-600 dark:text-red-400">{ex.erreur}</div>}
       </div>
 
-      {ex && (actif || t.etat === 'echec') && (
+      {ex && (actif || t.etat === 'echec' || t.etat === 'a_valider') && (
         <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_300px]">
           <div><h3 className="titre-section mb-3">Étapes · {ex.pipeline}</h3><Frise ex={ex} /></div>
           <div className="space-y-6 rounded-xl bg-zinc-50 p-4 dark:bg-white/[.02]"><Modeles ex={ex} sys={sys} /><Machine sys={sys} /></div>
@@ -193,12 +211,53 @@ function CarteProcessus({ e, sys }: { e: { pid: number; commande: string; debut:
   )
 }
 
+/** Tâches en attente, dans l'ordre où elles passeront (une seule à la fois). */
+function FileAttente({ file, avant }: { file: Tache[]; avant: number }) {
+  const nav = useNavigate()
+  const retirer = async (t: Tache) => { if (confirm(`Retirer « ${t.titre} » de la file d'attente ?`)) await api(`/api/taches/${t.id}`, { method: 'DELETE' }) }
+  let cumul = avant
+  return (
+    <Carte className="divide-y divide-zinc-100 dark:divide-white/[.05]">
+      {file.map((t, i) => {
+        const debut = cumul
+        cumul += t.estimation?.temps_s ?? 0
+        const cmd = t.commandes[Math.min(t.index, t.commandes.length - 1)]
+        return (
+          <div key={t.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-5">
+            <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-zinc-100 text-[12.5px] font-semibold tabular-nums text-zinc-600 dark:bg-white/[.06] dark:text-zinc-300">{i + 1}</span>
+            <div className="min-w-0 flex-1">
+              <div className="truncate text-[14.5px] font-medium">{t.titre}</div>
+              <div className="truncate text-[12.5px] text-zinc-500">
+                {t.commandes.length > 1 ? `${t.commandes.length - t.index} commande${t.commandes.length - t.index > 1 ? 's' : ''} · ` : ''}{cmd?.libelle}
+                {t.estimation?.temps_s ? ` · durée ≈ ${duree(t.estimation.temps_s, true)}` : ''}
+                {debut > 0 ? ` · démarre dans ≈ ${duree(debut, true)}` : i === 0 ? ' · démarre dès que possible' : ''}
+                {` · ajouté ${depuis(t.cree)}`}{(t.tentatives ?? 1) > 1 ? ` · tentative ${t.tentatives}` : ''}
+              </div>
+              {t.message && <div className="mt-0.5 truncate text-[12.5px] text-amber-700 dark:text-amber-300">{t.message}</div>}
+            </div>
+            <div className="flex shrink-0 gap-2">
+              {t.projet && <Bouton taille="sm" variante="fantome" onClick={() => nav(`/videos/${t.projet!.split('/').pop()}`)} title="Fiche de la vidéo"><FileText className="h-3.5 w-3.5" /></Bouton>}
+              <Bouton taille="sm" variante="fantome" onClick={() => retirer(t)} title="Retirer de la file"><Trash2 className="h-3.5 w-3.5" /></Bouton>
+            </div>
+          </div>
+        )
+      })}
+    </Carte>
+  )
+}
+
 export default function Suivi() {
   const { flux, connecte } = useFlux()
   const nav = useNavigate()
   const taches = flux?.taches ?? []
-  const actives = taches.filter((t) => t.etat === 'en_cours' || t.etat === 'en_attente')
+  const actives = taches.filter((t) => t.etat === 'en_cours' || t.etat === 'en_attente' || t.etat === 'a_valider')
+  const enCours = actives.filter((t) => t.etat === 'en_cours')
+  const aValider = actives.filter((t) => t.etat === 'a_valider')
+  const file = actives.filter((t) => t.etat === 'en_attente')
+  const resteCourant = enCours[0]?.executions.at(-1)?.reste_s ?? 0
   const passees = taches.filter((t) => !actives.includes(t)).slice().reverse()
+  const dernier = passees[0] && avorte(passees[0]) ? passees[0] : null
+  const historique = dernier ? passees.slice(1) : passees
   return (
     <>
       <EnTete titre="Suivi" sous={connecte ? 'Mise à jour en direct toutes les 2 secondes.' : 'Connexion au serveur…'}
@@ -206,13 +265,27 @@ export default function Suivi() {
       <div className="space-y-5">
         {(flux?.actives ?? []).map((ex) => <CarteExterne key={ex.video + ex.debut} ex={ex} sys={flux?.systeme} />)}
         {(flux?.externes ?? []).map((e) => <CarteProcessus key={e.pid} e={e} sys={flux?.systeme} />)}
-        {actives.map((t) => <CarteTache key={t.id} t={t} sys={flux?.systeme} />)}
+        {enCours.map((t) => <CarteTache key={t.id} t={t} sys={flux?.systeme} />)}
+        {file.length > 0 && (
+          <div>
+            <h2 className="titre-section mb-3 flex items-center gap-2"><ListOrdered className="h-3.5 w-3.5" />File d’attente · {file.length} tâche{file.length > 1 ? 's' : ''}</h2>
+            <FileAttente file={file} avant={resteCourant} />
+          </div>
+        )}
+        {aValider.length > 0 && <h2 className="titre-section pt-2">À valider</h2>}
+        {aValider.map((t) => <CarteTache key={t.id} t={t} sys={flux?.systeme} />)}
         {!actives.length && !flux?.actives?.length && !flux?.externes?.length && <Vide titre="Aucun calcul en cours" texte="Les traitements lancés ici ou en ligne de commande apparaissent automatiquement." action={<Bouton variante="principal" onClick={() => nav('/nouveau')}>Lancer un traitement</Bouton>} />}
       </div>
-      {passees.length > 0 && (
+      {dernier && (
+        <div className="mt-10">
+          <h2 className="titre-section mb-3">Dernier traitement avorté</h2>
+          <CarteTache key={dernier.id} t={dernier} sys={flux?.systeme} ouverte />
+        </div>
+      )}
+      {historique.length > 0 && (
         <div className="mt-10">
           <h2 className="titre-section mb-3">Historique</h2>
-          <div className="space-y-3">{passees.map((t) => <CarteTache key={t.id} t={t} sys={flux?.systeme} />)}</div>
+          <div className="space-y-3">{historique.map((t) => <CarteTache key={t.id} t={t} sys={flux?.systeme} />)}</div>
         </div>
       )}
     </>

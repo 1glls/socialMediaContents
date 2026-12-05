@@ -12,7 +12,8 @@ lancé le traitement). Bibliothèque standard seulement ; aucune erreur d'écrit
     prog.fin_etape()                                  # l'étape est finie
     prog.fin() / prog.erreur("message")
 
-Événements : {"t": horodatage, "type": debut|etape|avance|info|fin_etape|fin|erreur, "pipeline", "etape", ...}.
+Événements : {"t": horodatage, "type": debut|etape|avance|info|fin_etape|fin|erreur|attente, "pipeline", "etape", ...}.
+« attente » : le traitement s'est arrêté proprement et attend l'utilisateur (validation manuelle avant le rendu).
 """
 import json
 import os
@@ -97,3 +98,8 @@ def fin(**infos):
 
 def erreur(message, **infos):
     _ecrire({"type": "erreur", "message": str(message)[:500], **infos})
+
+
+def attente(message, **infos):
+    """Arrêt volontaire : l'étape en cours attend une action de l'utilisateur (validation manuelle)."""
+    _ecrire({"type": "attente", "message": str(message)[:500], **infos})

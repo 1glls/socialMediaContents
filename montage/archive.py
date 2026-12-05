@@ -39,6 +39,8 @@ Après un redémarrage, cette partition (NTFS, étiquette SAVE) n'est parfois pa
 
     udisksctl mount -b /dev/disk/by-label/SAVE        # ou : python -m montage.archive --monter
 
+Si le montage échoue avec « wrong fs type » (volume « dirty ») : sudo ntfsfix -d /dev/disk/by-label/SAVE
+
 ou cliquer sur « SAVE » dans le gestionnaire de fichiers. Si Linux refuse (« volume dirty »), démarrer Windows,
 l'arrêter complètement (désactiver le démarrage rapide), puis réessayer.
 
@@ -88,7 +90,21 @@ def monter(reg=None):
                        timeout=60)
     if r.returncode == 0 and monte(reg):
         return True, r.stdout.strip()
+    if sale(dev):
+        return False, (f"le disque {reg['etiquette']} est marqué « à vérifier » (dirty) : Windows ne s'est pas arrêté "
+                       f"proprement. Réparer : sudo ntfsfix -d {dev.resolve()} (ou chkdsk /f sous Windows), puis réessayer.")
     return False, (r.stderr or r.stdout).strip()[:300] or "montage impossible"
+
+
+def sale(dev):
+    """Vrai si le noyau vient de refuser cette partition NTFS parce qu'elle est marquée « dirty »."""
+    nom = Path(dev).resolve().name
+    try:
+        r = subprocess.run(["journalctl", "-k", "--since", "-10 min", "--no-pager", "-q"], capture_output=True, text=True,
+                           timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return any(nom in l and "dirty" in l for l in r.stdout.splitlines())
 
 
 def etat(reg=None):
@@ -137,6 +153,16 @@ def taille(p):
     if p.is_file():
         return p.stat().st_size
     return sum(f.stat().st_size for f in p.rglob("*") if f.is_file())
+
+
+def sur_pc(video_dir):
+    """Place des gros fichiers encore sur le PC : {"go": films/rendus/audio, "films": n, "source_go": vidéo source}."""
+    v = Path(video_dir)
+    rel = lourds(v)
+    src = [e for e in lourds(v, source=True) if os.path.isabs(e)]
+    return {"go": round(sum(taille(v / e) for e in rel) / 1e9, 2),
+            "films": sum(1 for e in rel if e.startswith("montage/") and e.endswith(".mp4")),
+            "source_go": round(sum(taille(e) for e in src) / 1e9, 2)}
 
 
 def _journal(video_dir):

@@ -1,5 +1,5 @@
 import clsx from 'clsx'
-import { Archive, ArchiveRestore, ArrowLeft, BookOpen, ChevronDown, Download, ExternalLink, PencilLine, Play, RefreshCw, TriangleAlert } from 'lucide-react'
+import { Archive, ArchiveRestore, ArrowLeft, ArrowRight, BookOpen, ChevronDown, ClipboardCheck, Download, ExternalLink, PencilLine, Play, RefreshCw, TriangleAlert } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { api, fichier, useApi } from '../lib/api'
@@ -104,6 +104,7 @@ export default function Video() {
       <Link to="/" className="mb-4 inline-flex items-center gap-1.5 text-[13px] text-zinc-500 hover:text-zinc-900 dark:hover:text-white"><ArrowLeft className="h-4 w-4" />Tableau de bord</Link>
       <EnTete titre={<TitreVideo id={v.id} titre={v.titre} valeurs={{ evenement: v.evenement, jour: v.jour, orateur: v.orateur }} onEnregistre={recharger} />} sous={[v.orateur, duree(v.duree_s, true), `${v.chapitres} chapitres`, v.modele_themes && `thèmes : ${({ openai: 'modèle local (Ollama)', none: 'résumé extractif', transformers: 'modèle sur GPU', anthropic: 'Claude' } as Record<string, string>)[v.modele_themes] ?? v.modele_themes}`].filter(Boolean).join(' · ')}
         actions={<>
+          {s.themes && <Bouton onClick={() => nav(`/videos/${v.id}/validation`)} title="Thèmes des chapitres et corrections de la transcription"><ClipboardCheck className="h-4 w-4" />Validation</Bouton>}
           <Bouton onClick={() => archiver(false)} title="Films, rendus et audio partent sur le disque SAVE ; textes et miniatures restent ici"><Archive className="h-4 w-4" />Archiver</Bouton>
           {v.archive.elements > 0 && <Bouton variante="fantome" onClick={() => archiver(true)}><ArchiveRestore className="h-4 w-4" />Restaurer</Bouton>}
           <Bouton variante="principal" onClick={() => nav(`/nouveau?source=outputs/${v.id}&sorties=films`)}><RefreshCw className="h-4 w-4" />Traiter</Bouton>
@@ -113,6 +114,16 @@ export default function Video() {
           <span className="flex items-center gap-2"><Archive className="h-4 w-4 text-or-fonce dark:text-or" />{v.archive.elements} éléments archivés sur SAVE ({v.archive.go.toLocaleString('fr-BE')} Go) le {v.archive.date}</span>
           <span className="truncate text-[12px] text-zinc-500">{v.archive.dossier}</span>
         </Carte>
+      )}
+
+      {(v.a_valider?.length ?? 0) > 0 && (
+        <Link to={`/videos/${v.id}/validation`} className="mb-6 block">
+          <Carte className="flex flex-wrap items-center justify-between gap-3 border-amber-300 bg-amber-50/60 p-5 dark:border-amber-500/30 dark:bg-amber-500/[.05]">
+            <span className="flex items-center gap-2 text-[14.5px] font-medium"><ClipboardCheck className="h-5 w-5 text-amber-700 dark:text-amber-300" />
+              Le montage attend ta validation : chapitres {v.a_valider!.join(', ')}</span>
+            <span className="flex items-center gap-1 text-[13.5px] font-medium text-amber-800 dark:text-amber-200">Valider <ArrowRight className="h-4 w-4" /></span>
+          </Carte>
+        </Link>
       )}
 
       {v.progression?.actif && (

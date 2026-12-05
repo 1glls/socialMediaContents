@@ -7,6 +7,7 @@ Cible d'une option :
   ("chaine", "a.b")     → python -m montage ... --chaine a.b=valeur   (data/montage_chaine.yaml, pour ce traitement)
 """
 import dataclasses
+import json
 from pathlib import Path
 
 import yaml
@@ -63,8 +64,6 @@ OPTIONS = [
     O("THEME_SIM_CONTINUE", ("decoupage", "THEME_SIM_CONTINUE"), "themes", "Seuil de ressemblance d'une suite",
       "Au-delà de cette ressemblance (0 à 1) entre deux thèmes consécutifs, c'est une suite même si le modèle dit non. "
       "Plus bas = plus de fusions.", "decimal", "avance", min=0.5, max=1, pas=0.01),
-    O("CHAPTER_TITLE_MAX", ("decoupage", "CHAPTER_TITLE_MAX"), "themes", "Longueur maximale d'un titre",
-      "Caractères ; un titre plus long est coupé (« … »).", "entier", "avance", min=20, max=100, pas=5),
     O("LLM_BACKEND", ("decoupage", "LLM_BACKEND"), "themes", "Moteur de rédaction",
       "« auto » : Ollama s'il tourne, sinon un résumé extractif (sans LLM). « none » force le résumé extractif.",
       "choix", "avance", choix=["auto", "openai", "none"]),
@@ -85,6 +84,10 @@ OPTIONS = [
     O("REDACTION_MODELE", ("montage", "REDACTION_MODELE"), "textes", "Modèle Claude",
       "Modèle utilisé par `claude -p`. « haiku » use moins le quota de l'abonnement, « sonnet » écrit mieux.",
       "choix", "avance", choix=["sonnet", "haiku", "opus"]),
+    O("sous_titres.correction", ("chaine", "sous_titres.correction"), "textes", "Correction de la transcription",
+      "Fautes de reconnaissance vocale (« Félochip » pour « fellowship ») corrigées avant les textes, l'extrait et les "
+      "sous-titres. « local » : glossaire puis agent Correcteur (environ 3 min par chapitre). « glossaire » : seulement "
+      "les corrections de data/glossaire.yaml. « non » : rien.", "choix", choix=["local", "glossaire", "non"]),
     O("SECTIONS", ("montage", "SECTIONS"), "textes", "Chapitres à traiter",
       "Ex. « 1-4,7 ». Vide = tous les chapitres marqués « publier » dans textes.yaml.", "chapitres", "avance"),
     O("SIMILARITE_SERIE", ("montage", "SIMILARITE_SERIE"), "textes", "Rattachement aux séries",
@@ -122,15 +125,27 @@ OPTIONS = [
       "Seulement pour x264 : « veryfast » pour un essai, « medium » par défaut, « slow » pour gagner un peu de taille.",
       "choix", "avance", choix=["veryfast", "faster", "fast", "medium", "slow"]),
     # --- publication ----------------------------------------------------------------------------------------------
-    O("publication.planifier", ("chaine", "publication.planifier"), "publication", "Sortie planifiée",
-      "Activé : chaque vidéo est envoyée en privé avec une date de sortie automatique. Désactivé : elle reste privée "
-      "jusqu'à ce que tu la publies dans YouTube Studio.", "bool"),
+    O("publication.mode", ("chaine", "publication.mode"), "publication", "Sortie des vidéos",
+      "Toujours envoyées en privé. « delai » : publiées automatiquement après le délai ci-dessous (48 h par défaut), "
+      "le temps de relire dans Studio. « calendrier » : publiées à l'heure de sortie, N par jour. « prive » : restent "
+      "privées jusqu'à ce que tu les publies dans YouTube Studio. « dates » : publiées à la date et l'heure choisies "
+      "pour chaque chapitre (page Publication).", "choix", choix=["delai", "calendrier", "dates", "prive"]),
+    O("publication.dates", ("chaine", "publication.dates"), "publication", "Dates de sortie par chapitre",
+      "{chapitre: \"AAAA-MM-JJTHH:MM\"}, choisies sur la ligne du chapitre dans la page Publication ; "
+      "passent avant le mode de sortie.", "dates", "cache"),
+    O("publication.playlists", ("chaine", "publication.playlists"), "publication", "Playlists par chapitre",
+      "{chapitre: [identifiants de playlist]}, choisies dans la page Publication ; en plus de la playlist de la série.",
+      "playlists", "cache"),
+    O("publication.delai_heures", ("chaine", "publication.delai_heures"), "publication", "Délai avant publication (h)",
+      "Mode « delai » : heures entre l'envoi et la publication. Plusieurs vidéos envoyées ensemble sont espacées "
+      "selon « Vidéos par jour ».", "entier", min=1, max=720, pas=1),
     O("publication.heure", ("chaine", "publication.heure"), "publication", "Heure de sortie",
-      "Heure locale (fuseau de la chaîne) des sorties planifiées.", "heure"),
+      "Mode « calendrier » : heure locale (fuseau de la chaîne) des sorties.", "heure"),
     O("publication.par_jour", ("chaine", "publication.par_jour"), "publication", "Vidéos par jour",
       "Nombre de sorties planifiées par jour.", "entier", min=1, max=5),
     O("publication.premier_jour", ("chaine", "publication.premier_jour"), "publication", "Premier jour",
-      "Pas de sortie avant ce jour (AAAA-MM-JJ). Vide = dès demain, après les dates déjà planifiées.", "date"),
+      "Mode « calendrier » : pas de sortie avant ce jour (AAAA-MM-JJ). Vide = dès demain, après les dates déjà "
+      "planifiées.", "date"),
     O("publication.playlist_visibilite", ("chaine", "publication.playlist_visibilite"), "publication",
       "Playlists des séries", "Visibilité des playlists créées pour les séries.", "choix", "avance",
       choix=["public", "unlisted", "private"]),
@@ -173,6 +188,8 @@ def catalogue(chaine_yaml="data/montage_chaine.yaml"):
 
 
 def valeur_cli(v):
+    if isinstance(v, (dict, list)):
+        return json.dumps(v, ensure_ascii=False)
     if isinstance(v, bool):
         return "true" if v else "false"
     return str(v)

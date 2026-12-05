@@ -11,12 +11,13 @@ ACTIF_S = 180          # sans nouvel événement depuis 3 min (et sans « fin »
 POIDS = {
     "audio": (60, 0), "transcription": (0, 1.4), "vecteurs": (120, 0), "themes": (0, 300), "exports": (10, 0),
     "video": (60, 0),
-    "series": (2, 0), "textes": (0, 360), "medias": (0, 60), "apercus": (0, 20), "sous_titres": (0, 10),
+    "series": (2, 0), "correction": (0, 170), "validation": (1, 0), "textes": (0, 360), "medias": (0, 60), "apercus": (0, 20), "sous_titres": (0, 10),
     "animation": (0, 120), "assemblage": (0, 300), "relecture": (0, 150), "controle": (0, 30), "synchroniser": (10, 0), "publication": (0, 600),
 }
 LIBELLES = {
     "audio": "Extraction de l'audio", "transcription": "Transcription (Whisper)", "vecteurs": "Analyse des sujets (bge-m3)",
-    "themes": "Thèmes et titres (LLM)", "exports": "Exports", "video": "Vidéo et chapitres", "series": "Séries",
+    "themes": "Thèmes et titres (agent Analyste)", "exports": "Exports", "video": "Vidéo et chapitres", "series": "Séries",
+    "correction": "Correction de la transcription (agent)", "validation": "Ta validation (thèmes, corrections)",
     "textes": "Textes YouTube (agents)", "medias": "Médias (chants, logo, fonds)", "apercus": "Aperçus",
     "sous_titres": "Sous-titres", "animation": "Animations (intro, ending)", "assemblage": "Assemblage des films",
     "relecture": "Relecture des miniatures (agent)", "controle": "Contrôle technique", "synchroniser": "Synchronisation YouTube", "publication": "Envoi sur YouTube",
@@ -76,7 +77,7 @@ def resumer(evts, maintenant=None):
     maintenant = maintenant or time.time()
     d0 = evts[0] if evts else {}
     prevues = list(d0.get("etapes") or []) if d0.get("type") == "debut" else []
-    etapes, infos, erreur, termine = {}, {}, "", False
+    etapes, infos, erreur, termine, attente = {}, {}, "", False, ""
     ordre = list(prevues)
     for e in evts:
         nom, typ = e.get("etape") or "", e.get("type")
@@ -108,12 +109,14 @@ def resumer(evts, maintenant=None):
             s.update(etat="fait", fin=e["t"])
         elif typ == "erreur":
             s["etat"], erreur = "echec", e.get("message", "")
+        elif typ == "attente":                              # arrêt volontaire : validation manuelle
+            s["etat"], attente = "attente", e.get("message", "")
         elif typ == "fin":
             termine = True
     liste = [etapes.get(n) or {"nom": n, "libelle": libelle(n), "etat": "a_venir", "debut": None, "fin": None,
                                "i": None, "n": None, "detail": ""} for n in ordre]
     dernier = evts[-1]["t"] if evts else 0
-    actif = not termine and not erreur and maintenant - dernier < ACTIF_S and _vivant(d0.get("pid"))
+    actif = not termine and not erreur and not attente and maintenant - dernier < ACTIF_S and _vivant(d0.get("pid"))
     total = fait = 0.0
     for s in liste:
         w = poids(s["nom"], s["n"])
@@ -135,7 +138,7 @@ def resumer(evts, maintenant=None):
     return {"pipeline": d0.get("pipeline", ""), "debut": debut_t, "maj": dernier, "etapes": liste,
             "etape": cour["nom"] if cour else "", "detail": cour["detail"] if cour else "",
             "pourcentage": round(pct, 1), "ecoule_s": round(ecoule), "reste_s": round(reste) if reste is not None else None,
-            "infos": infos, "termine": termine, "erreur": erreur, "actif": actif}
+            "infos": infos, "termine": termine, "erreur": erreur, "attente": attente, "actif": actif}
 
 
 def derniere(chemin):

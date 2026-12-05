@@ -11,6 +11,7 @@ from pathlib import Path
 
 from . import progres
 
+CODE_ATTENTE = 3          # python -m montage : arrêt volontaire en attente de validation (montage/validation.py)
 LOURDS = ("-m montage", "-m decoupage", "essai_pipeline1.py", "banc_agents.py", "essai_themes.py")
 
 
@@ -101,7 +102,7 @@ class Gestionnaire:
     def annuler(self, tid):
         with self.verrou:
             t = self.trouver(tid)
-            if not t or t["etat"] not in ("en_attente", "en_cours"):
+            if not t or t["etat"] not in ("en_attente", "en_cours", "a_valider"):
                 return t
             if t["etat"] == "en_cours" and t.get("pid"):
                 try:
@@ -111,6 +112,49 @@ class Gestionnaire:
             t.update(etat="annule", fin=time.time(), message="Annulé depuis l'interface.")
             self._sauver()
             return t
+
+    def reessayer(self, tid):
+        """Remet en file un traitement en échec ou arrêté ; il reprend à la commande qui a échoué (index gardé)."""
+        with self.verrou:
+            t = self.trouver(tid)
+            if not t or t["etat"] not in ("echec", "annule"):
+                return None
+            n = t.get("tentatives", 1) + 1
+            t.update(etat="en_attente", debut=None, fin=None, code=None, pid=None, message="", tentatives=n)
+            self.taches.remove(t)
+            self.taches.append(t)
+            try:
+                with open(t["journal"], "a", encoding="utf-8") as log:
+                    log.write(f"\n--- nouvelle tentative ({n}) ---\n")
+            except OSError:
+                pass
+            self._sauver()
+            return t
+
+    def reprendre_validation(self, projet):
+        """Remet en file les traitements « à valider » dont la commande en cours porte sur `projet` (outputs/<id>) ;
+        renvoie leur nombre. La commande est relancée : les étapes déjà faites sont reprises de leur cache."""
+        n = 0
+        with self.verrou:
+            for t in self.taches:
+                if t["etat"] != "a_valider":
+                    continue
+                argv = t["commandes"][min(t["index"], len(t["commandes"]) - 1)]["argv"]
+                if any(str(a).rstrip("/") == projet.rstrip("/") for a in argv):
+                    t.update(etat="en_attente", message="Validé : reprise du montage.")
+                    n += 1
+            if n:
+                self._sauver()
+        return n
+
+    def en_file(self, projet):
+        """Un traitement pas encore fini (en attente, en cours, à valider) porte-t-il sur `projet` (outputs/<id>) ?"""
+        return any(t["etat"] in ("en_attente", "en_cours", "a_valider") and any(
+            str(a).rstrip("/") == projet.rstrip("/") for c in t["commandes"] for a in c["argv"]) for t in self.taches)
+
+    def en_attente_de_validation(self, projet):
+        return any(t["etat"] == "a_valider" and any(str(a).rstrip("/") == projet.rstrip("/")
+                   for a in t["commandes"][min(t["index"], len(t["commandes"]) - 1)]["argv"]) for t in self.taches)
 
     def supprimer(self, tid):
         with self.verrou:
@@ -128,7 +172,9 @@ class Gestionnaire:
         """Traitements, avec l'avancement lu dans leur journal de progression."""
         out = []
         with self.verrou:
-            for t in self.taches[-50:]:
+            debut = len(self.taches) - 50                 # les 50 dernières, plus toute tâche pas finie (file d'attente)
+            for t in (t for i, t in enumerate(self.taches)
+                      if i >= debut or t["etat"] in ("en_attente", "en_cours", "a_valider")):
                 runs = progres.executions(progres.lire(t["progression"])) if Path(t["progression"]).exists() else []
                 out.append({**{k: v for k, v in t.items() if k != "demande"}, "options": (t["demande"] or {}).get("options"),
                             "source": (t["demande"] or {}).get("source"), "executions": runs,
@@ -239,6 +285,10 @@ class Gestionnaire:
             code = 0 if runs and runs[-1]["termine"] else 1
         self.procs.pop(t["id"], None)
         if t["etat"] != "en_cours":
+            return
+        if code == CODE_ATTENTE:                            # le montage attend ta validation : la file continue
+            t.update(etat="a_valider", code=code, pid=None,
+                     message="En attente de ta validation (thèmes et corrections) : le montage reprendra ensuite.")
             return
         if code != 0:
             t.update(etat="echec", fin=time.time(), code=code,

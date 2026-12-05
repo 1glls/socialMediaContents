@@ -131,25 +131,36 @@ def test_section_dict():
 
 
 # ------------------------- thèmes -------------------------
-def test_parse_llm_json_variants():
-    assert themes.parse_llm_json('{"theme": "a", "description": "b", "suite_de": 2}')["suite_de"] == 2
-    assert themes.parse_llm_json('blabla {"theme": "x", "description": "z"} fin')["theme"] == "x"
-    cut = themes.parse_llm_json('"theme": "Un thème", "description": "Une desc tronquée')
-    assert cut["theme"] == "Un thème" and cut["suite_de"] is None
-    assert themes.parse_llm_json("n'importe quoi") is None
-
-
 def test_clean_text():
     assert themes.clean_text('  «bonjour   le monde» ') == "Bonjour le monde"
     assert themes.clean_text(None) == ""
 
 
-def test_build_prompt_contains_context_and_glossary():
+def test_demande_analyste_contexte_et_glossaire():
+    from agents import roles
     cfg = Config()
-    p = themes.build_prompt("texte", ["Thème un", "Thème deux"], 3, 10, 8, cfg)
+    p = roles.demande_analyste("texte", ["Thème un", "Thème deux"], 3, 10, 8, glossaire=cfg.GLOSSARY)
     assert "1. Thème un" in p and "2. Thème deux" in p and "n°3 sur environ 10" in p
-    assert '"suite_de" : 2 UNIQUEMENT' in p and cfg.GLOSSARY in p
-    assert "null (première section)" in themes.build_prompt("x", [], 1, 5, 8, cfg)
+    assert '"suite_de" : 2 seulement' in p and cfg.GLOSSARY in p
+    assert '"suite_de" : 0 (première section)' in roles.demande_analyste("x", [], 1, 5, 8)
+
+
+def test_describe_section_agent_puis_repli(monkeypatch):
+    """Réponse validée de l'Analyste reprise telle quelle (suite_de 0 → None) ; échec → résumé extractif."""
+    units = [{"start": 0, "end": 60, "text": "Dieu appelle chacun à une vie qui correspond à son appel."}]
+    sec = {"a": 0, "b": 1, "start": 0, "end": 60}
+
+    class Faux:
+        essais, lexique = 3, None
+        def __init__(self, rep): self.rep, self.vu = rep, None
+        def executer(self, demande, ctx, cle=""): self.vu = ctx; return self.rep
+
+    ok = Faux({"theme": "un thème", "titre_court": "Titre.", "description": "d", "suite_de": 0})
+    d = themes.describe_section(units, sec, ["Avant"], 2, 4, Config(), None, ok, ["Titre avant"])
+    assert d == {"theme": "Un thème", "short_title": "Titre", "description": "D", "suite_de": None, "method": "llm"}
+    assert ok.vu["p"] == 1 and ok.vu["titres"] == ["Titre avant"]
+    monkeypatch.setattr(themes, "extractive_describe", lambda *a: {"method": "extractif"})
+    assert themes.describe_section(units, sec, [], 1, 4, Config(), None, Faux(None))["method"] == "extractif"
 
 
 def _sections():
@@ -167,7 +178,10 @@ def test_finalize_titles_chains_parts():
     assert s[2]["chapter_title"] == "Trois"             # sans titre court : le thème sert de titre
 
 
-def test_short_title_truncates_on_word_boundary():
+def test_short_title_truncates_on_word_boundary(tmp_path, monkeypatch):
+    from agents import limites
+    monkeypatch.setattr(limites, "FICHIER", tmp_path / "limites.yaml")
+    limites.ecrire({"analyste.titre_court_car_max": 20})
     cfg = Config(CHAPTER_TITLE_MAX=20)
     t = themes.short_title_of({"short_title": "Un titre beaucoup trop long pour tenir", "theme": "x"}, cfg)
     assert len(t) <= 20 and t.endswith("…") and " " not in t[-3:]
@@ -256,6 +270,10 @@ def test_appliquer_etats_youtube():
     assert appliquer_etats(man, {"a": {"privacyStatus": "public"}})
     assert man["1"]["etat"] == "public" and man["2"]["etat"] == "supprimée ou introuvable" and "etat" not in man["3"]
     assert not appliquer_etats(man, {"a": {"privacyStatus": "public"}})
+    assert appliquer_etats(man, {"a": {"privacyStatus": "public", "publishedAt": "2026-11-28T17:00:00Z"}})
+    assert man["1"]["publie_le"] == "2026-11-28T17:00:00Z"
+    appliquer_etats(man, {"a": {"privacyStatus": "private", "publishedAt": "2026-11-20T08:00:00Z"}})
+    assert man["1"]["publie_le"] == "2026-11-28T17:00:00Z"       # repassée privée : publishedAt n'est pas repris
 
 
 def test_remplacer_video_garde_le_reste():
@@ -267,3 +285,16 @@ def test_remplacer_video_garde_le_reste():
     assert d["video"] == {"evenement": "CPJ 2026", "jour": "Jour 3", "orateur": "T. A."}
     assert d["chapitres"][1]["titre"] == "A" and n.startswith("# entête")
     assert yaml.safe_load(remplacer_video("", {"evenement": "X"}))["video"] == {"evenement": "X"}
+
+
+def test_archive_sur_pc(tmp_path):
+    from montage import archive
+    v = tmp_path / "video"
+    (v / "montage" / "01").mkdir(parents=True)
+    (v / "montage" / "01_titre.mp4").write_bytes(b"x" * 1000)
+    (v / "montage" / "01" / "fond.mp4").write_bytes(b"x" * 500)
+    (v / "montage" / "01_miniature.jpg").write_bytes(b"x" * 9000)      # léger : reste sur le PC, pas compté
+    (v / "audio.wav").write_bytes(b"x" * 2000)
+    r = archive.sur_pc(v)
+    assert r["films"] == 1 and r["source_go"] == 0
+    assert abs(r["go"] - 3500 / 1e9) < 1e-9 or r["go"] == 0.0

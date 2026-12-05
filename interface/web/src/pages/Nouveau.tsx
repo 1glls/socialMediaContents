@@ -304,7 +304,7 @@ function EtapeOptions({ groupesActifs, valeurs, setValeurs }: { groupesActifs: s
       </div>
       {modifiees > 0 && <div className="flex items-center gap-3 text-[13px]"><Badge ton="actif">{modifiees} option(s) modifiée(s)</Badge><button className="text-zinc-500 underline-offset-2 hover:underline" onClick={() => setValeurs({})}>tout remettre par défaut</button></div>}
       {groupes.map((g) => {
-        const opts = cat.donnees!.options.filter((o) => o.groupe === g && (avance || o.niveau === 'courant' || o.id in valeurs))
+        const opts = cat.donnees!.options.filter((o) => o.groupe === g && o.niveau !== 'cache' && (avance || o.niveau === 'courant' || o.id in valeurs))
         if (!opts.length) return null
         return (
           <Carte key={g} className="p-5">

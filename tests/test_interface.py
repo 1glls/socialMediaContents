@@ -67,8 +67,8 @@ def test_reglages_cli_types():
 
 
 def test_options_vers_arguments():
-    args = options.arguments({"WHISPER_MODEL": "small", "CRF": 22, "publication.planifier": False}, "montage")
-    assert args == ["--reglage", "CRF=22", "--chaine", "publication.planifier=false"]
+    args = options.arguments({"WHISPER_MODEL": "small", "CRF": 22, "publication.mode": "delai", "publication.delai_heures": 48}, "montage")
+    assert args == ["--reglage", "CRF=22", "--chaine", "publication.mode=delai", "--chaine", "publication.delai_heures=48"]
     assert options.arguments({"WHISPER_MODEL": "small", "CRF": 22}, "decoupage") == ["--reglage", "WHISPER_MODEL=small"]
 
 
@@ -172,3 +172,67 @@ def test_acces_et_chemins(tmp_path, monkeypatch):
     assert c.get("/api/sorties").status_code == 200
     assert c.get("/api/fichier", params={"chemin": "../../etc/passwd"}).status_code == 403
     assert c.get("/api/fichier", params={"chemin": "outputs/../decoupage/config.py"}).status_code == 403
+
+
+def test_reessayer(tmp_path, monkeypatch):
+    from fastapi.testclient import TestClient
+    from interface.serveur import app as A
+    from interface.serveur.taches import Gestionnaire
+    g = Gestionnaire(tmp_path)                                # sans demarrer() : pas de boucle, rien n'est lancé
+    plan_ = {"commandes": [{"argv": ["true"], "libelle": "a"}, {"argv": ["true"], "libelle": "b"}], "sorties": []}
+    t = g.creer("essai", {"source": "x"}, plan_, {})
+    autre = g.creer("autre", {"source": "y"}, plan_, {})
+    t.update(etat="echec", index=1, code=1, fin=1.0, message="b : arrêt")
+    autre.update(etat="fini")
+    r = g.reessayer(t["id"])
+    assert r["etat"] == "en_attente" and r["index"] == 1 and r["tentatives"] == 2 and not r["message"]
+    assert g.taches[-1]["id"] == t["id"]                      # remis en fin de file
+    assert "nouvelle tentative (2)" in open(t["journal"], encoding="utf-8").read()
+    assert g.reessayer(autre["id"]) is None                   # fini : rien à relancer
+    assert g.reessayer(t["id"]) is None                       # déjà en attente
+
+    monkeypatch.setattr(A, "FICHIER_ACCES", tmp_path / "interface.json")
+    c = TestClient(A.creer_app(g))
+    code = json.loads((tmp_path / "interface.json").read_text())["code"]
+    c.post("/api/connexion", json={"code": code})
+    assert c.post("/api/taches/inconnu/reessayer").status_code == 404
+    assert c.post(f"/api/taches/{autre['id']}/reessayer").status_code == 409
+    t["etat"] = "annule"
+    assert c.post(f"/api/taches/{t['id']}/reessayer").json()["tentatives"] == 3
+
+
+
+def test_tache_a_valider_puis_reprise(tmp_path):
+    """Code 3 du montage : « à valider », la file n'est pas bloquée ; la validation remet le traitement en file."""
+    import sys
+    from interface.serveur.taches import Gestionnaire
+    g = Gestionnaire(tmp_path)
+    argv = [sys.executable, "-c", "import sys; sys.exit(3)", "outputs/v"]
+    t = g.creer("montage", {"source": "outputs/v"}, {"commandes": [{"argv": argv, "libelle": "Montage"}], "sorties": []}, {})
+    t.update(etat="en_cours")
+    g._lancer(t)
+    g.procs[t["id"]].wait()
+    g._suivre(t)
+    assert t["etat"] == "a_valider" and t["index"] == 0 and g.en_attente_de_validation("outputs/v")
+    assert g.reprendre_validation("outputs/autre") == 0
+    assert g.reprendre_validation("outputs/v/") == 1 and t["etat"] == "en_attente"
+
+
+def test_progression_attente():
+    evts = [{"t": 1, "type": "debut", "etapes": ["correction", "validation", "textes"]},
+            {"t": 2, "type": "etape", "etape": "validation"},
+            {"t": 3, "type": "attente", "etape": "validation", "message": "2 chapitres à valider"}]
+    r = progres.resumer(evts, maintenant=4)
+    assert r["attente"] == "2 chapitres à valider" and not r["actif"] and not r["erreur"]
+    assert [s["etat"] for s in r["etapes"]] == ["a_venir", "attente", "a_venir"]
+
+
+def test_liste_garde_la_file_d_attente(tmp_path):
+    from interface.serveur.taches import Gestionnaire
+    g = Gestionnaire(tmp_path)                                # sans demarrer() : rien n'est lancé
+    plan_ = {"commandes": [{"argv": ["true"], "libelle": "a"}], "sorties": []}
+    vieille = g.creer("vieille", {"source": "x"}, plan_, {})  # en attente, mais plus de 50 tâches plus loin
+    for i in range(60):
+        g.creer(f"t{i}", {"source": "x"}, plan_, {})["etat"] = "fini"
+    ids = [t["id"] for t in g.liste()]
+    assert ids[0] == vieille["id"] and len(ids) == 51         # ordre de la file conservé

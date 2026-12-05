@@ -142,6 +142,63 @@ def ajouter_glossaire(mot, path=L.GLOSSAIRE):
     return {"mot": mot, "ajoute": L.normaliser(mot) not in deja}
 
 
+def ajouter_correction_glossaire(faute, forme, path=L.GLOSSAIRE):
+    """Ajoute « faute: forme » à la rubrique corrections de data/glossaire.yaml (commentaires gardés) : la faute sera
+    corrigée sans modèle dans les prochaines vidéos. Une faute déjà présente garde sa forme."""
+    faute, forme = str(faute or "").strip(), str(forme or "").strip()
+    if not re.fullmatch(rf"[{L.LETTRES}0-9'’-]{{2,40}}", faute) or not forme or len(forme) > 60 or ":" in forme:
+        raise ValueError("faute : un seul mot ; forme correcte : 60 caractères au plus")
+    p = Path(path)
+    lignes = p.read_text(encoding="utf-8").splitlines() if p.exists() else []
+    if "corrections:" not in lignes:
+        lignes += ["", "corrections:"]
+    i = lignes.index("corrections:") + 1
+    deja = set()
+    while i < len(lignes) and (lignes[i].startswith("  ") or not lignes[i].strip()):
+        cle = lignes[i].strip().split(":", 1)[0]
+        if cle and not cle.startswith("#"):
+            deja.add(L.normaliser(cle))
+        i += 1
+    while i > 0 and not lignes[i - 1].strip():
+        i -= 1
+    nouveau = L.normaliser(faute) not in deja
+    if nouveau:
+        lignes.insert(i, f"  {faute}: {forme}      # retenu à la validation")
+        p.write_text("\n".join(lignes) + "\n", encoding="utf-8")
+    L.charger.cache_clear()
+    _version[0] += 1
+    return {"faute": faute, "forme": forme, "ajoute": nouveau}
+
+
+def ajouter_note_glossaire(mot, note, path=L.GLOSSAIRE):
+    """Écrit (ou remplace) « mot: "note" » dans la rubrique notes de data/glossaire.yaml : le sens du mot, donné aux
+    agents (Correcteur, Analyste, Rédacteur) quand il apparaît dans leur texte."""
+    mot, note = str(mot or "").strip(), " ".join(str(note or "").split())
+    if not re.fullmatch(rf"[{L.LETTRES}0-9'’ -]{{2,40}}", mot) or not note or len(note) > 300:
+        raise ValueError("note : un mot et 300 caractères au plus")
+    p = Path(path)
+    lignes = p.read_text(encoding="utf-8").splitlines() if p.exists() else []
+    if "notes:" not in lignes:
+        lignes += ["", "notes:"]
+    i = lignes.index("notes:") + 1
+    ligne = f"  {json.dumps(mot, ensure_ascii=False)}: {json.dumps(note, ensure_ascii=False)}"
+    while i < len(lignes) and (lignes[i].startswith("  ") or not lignes[i].strip()):
+        cle = lignes[i].strip().split(":", 1)[0].strip().strip('"')
+        if cle and L.normaliser(cle) == L.normaliser(mot):           # note remplacée, écriture du mot gardée
+            mot = cle
+            lignes[i] = f"  {json.dumps(mot, ensure_ascii=False)}: {json.dumps(note, ensure_ascii=False)}"
+            break
+        i += 1
+    else:
+        while i > 0 and not lignes[i - 1].strip():
+            i -= 1
+        lignes.insert(i, ligne)
+    p.write_text("\n".join(lignes) + "\n", encoding="utf-8")
+    L.charger.cache_clear()
+    _version[0] += 1
+    return {"mot": mot, "note": note}
+
+
 def commande_refaire(vid, sections, quoi):
     """Plan d'un traitement qui refait `quoi` ("film", "miniature", "textes") pour les chapitres `sections`."""
     if quoi not in ETAPES_REFAIRE:

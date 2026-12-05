@@ -1,15 +1,115 @@
 {
- "maj": "2026-11-26 20:31",
- "videos_chaine": 26,
- "appariees": 20,
- "titres_modifies": 11,
+ "maj": "2026-12-03 02:14",
+ "videos_chaine": 47,
+ "appariees": 44,
+ "titres_modifies": 14,
  "descriptions_modifiees": 3,
  "paires": [
   {
    "video": "cpj2026-day2",
+   "chapitre": 1,
+   "youtube_id": "Jk6aCCj54dg",
+   "vues": 56,
+   "publie_le": "2026-12-01",
+   "appariement": 1.0,
+   "auteur": "",
+   "miniature_texte": "Appartenir à Jésus",
+   "propose": {
+    "titre": "Appel de Dieu : à quoi es-tu appelé selon Romains 1 ?",
+    "description": "Dans les sept premiers versets de Romains, l'appel est mentionné quatre fois, et chaque fois de manière différente. Découvre l'appel de Paul à être apôtre, celui qui touche toutes les nations, l'appel à appartenir à Jésus-Christ et l'appel à être saint. Prends le temps de peser ces mots : appartenir à Jésus."
+   },
+   "publie": {
+    "titre": "Appel de Dieu : à quoi es-tu appelé selon Romains 1 ?",
+    "description": "Dans les sept premiers versets de Romains, l'appel est mentionné quatre fois, et chaque fois de manière différente. Découvre l'appel de Paul à être apôtre, celui qui touche toutes les nations, l'appel à appartenir à Jésus-Christ et l'appel à être saint. Prends le temps de peser ces mots : appartenir à Jésus."
+   },
+   "titre_modifie": false,
+   "description_modifiee": false
+  },
+  {
+   "video": "cpj2026-day2",
+   "chapitre": 2,
+   "youtube_id": "bMM9CS_147Y",
+   "vues": 47,
+   "publie_le": "2026-12-02",
+   "appariement": 1.0,
+   "auteur": "",
+   "miniature_texte": "Doute ou confiance",
+   "propose": {
+    "titre": "Pourquoi personne n’a osé montrer son conjoint ?",
+    "description": "Personne n’a osé montrer son conjoint quand on lui a demandé ce qui lui appartient vraiment. Pourquoi ? Parce qu’appartenir à Jésus, c’est lui céder tous les droits. Une révélation qui change tout sur la vraie soumission."
+   },
+   "publie": {
+    "titre": "Pourquoi personne n’a osé montrer son conjoint ?",
+    "description": "Personne n’a osé montrer son conjoint quand on lui a demandé ce qui lui appartient vraiment. Pourquoi ? Parce qu’appartenir à Jésus, c’est lui céder tous les droits. Une révélation qui change tout sur la vraie soumission."
+   },
+   "titre_modifie": false,
+   "description_modifiee": false
+  },
+  {
+   "video": "cpj2026-day2",
+   "chapitre": 3,
+   "youtube_id": "BajiHI-qdMY",
+   "vues": 0,
+   "publie_le": "2026-12-01",
+   "appariement": 1.0,
+   "auteur": "",
+   "miniature_texte": "Qui décide ?",
+   "propose": {
+    "titre": "Ambition : as-tu le droit d'en avoir devant Dieu ?",
+    "description": "À 16 ans, au lycée, l'orateur a dû se demander s'il avait le droit d'avoir une ambition. Sa réponse est oui, quand il est clair que c'est la volonté de Dieu. Examine tes ambitions, même spirituelles, à la lumière de l'appel à appartenir au Seigneur Jésus."
+   },
+   "publie": {
+    "titre": "Ambition : as-tu le droit d'en avoir devant Dieu ?",
+    "description": "À 16 ans, au lycée, l'orateur a dû se demander s'il avait le droit d'avoir une ambition. Sa réponse est oui, quand il est clair que c'est la volonté de Dieu. Examine tes ambitions, même spirituelles, à la lumière de l'appel à appartenir au Seigneur Jésus."
+   },
+   "titre_modifie": false,
+   "description_modifiee": false
+  },
+  {
+   "video": "cpj2026-day2",
+   "chapitre": 4,
+   "youtube_id": "4EArUboSNtE",
+   "vues": 0,
+   "publie_le": "2026-12-01",
+   "appariement": 1.0,
+   "auteur": "",
+   "miniature_texte": "Abandon absolu",
+   "propose": {
+    "titre": "Volonté de Dieu : pourquoi as-tu du mal à la connaître ?",
+    "description": "Y a-t-il en toi un conflit entre ta volonté et celle de Dieu ? L'abandon absolu éteint cette confrontation intérieure et ouvre la place à la paix. C'est aussi le prérequis pour connaître la volonté de Dieu, quand tu cesses de batailler pour tes préférences."
+   },
+   "publie": {
+    "titre": "Volonté de Dieu : pourquoi as-tu du mal à la connaître ?",
+    "description": "Y a-t-il en toi un conflit entre ta volonté et celle de Dieu ? L'abandon absolu éteint cette confrontation intérieure et ouvre la place à la paix. C'est aussi le prérequis pour connaître la volonté de Dieu, quand tu cesses de batailler pour tes préférences."
+   },
+   "titre_modifie": false,
+   "description_modifiee": false
+  },
+  {
+   "video": "cpj2026-day2",
+   "chapitre": 5,
+   "youtube_id": "aEt927RGVB8",
+   "vues": 0,
+   "publie_le": "2026-12-01",
+   "appariement": 1.0,
+   "auteur": "",
+   "miniature_texte": "Effet temporaire",
+   "propose": {
+    "titre": "Leadership : pourquoi bien traiter les gens ne suffit pas",
+    "description": "Les honneurs, l'argent ou la politesse peuvent-ils amener une personne à servir Dieu durablement ? Reçois une leçon apprise avec douleur dans le leadership : un dirigeant ne peut pas tirer d'une personne ce que Dieu n'a pas reçu d'elle. Ce passage t'invite à distinguer ce que produit un bon traitement de ce que fait le Saint-Esprit."
+   },
+   "publie": {
+    "titre": "Leadership : pourquoi bien traiter les gens ne suffit pas",
+    "description": "Les honneurs, l'argent ou la politesse peuvent-ils amener une personne à servir Dieu durablement ? Reçois une leçon apprise avec douleur dans le leadership : un dirigeant ne peut pas tirer d'une personne ce que Dieu n'a pas reçu d'elle. Ce passage t'invite à distinguer ce que produit un bon traitement de ce que fait le Saint-Esprit."
+   },
+   "titre_modifie": false,
+   "description_modifiee": false
+  },
+  {
+   "video": "cpj2026-day2",
    "chapitre": 6,
    "youtube_id": "_Tl8jJlhDbE",
-   "vues": 0,
+   "vues": 129,
    "publie_le": "2026-11-26",
    "appariement": 1.0,
    "auteur": "",
@@ -27,29 +127,329 @@
   },
   {
    "video": "cpj2026-day2",
+   "chapitre": 7,
+   "youtube_id": "eNv3JbYigB0",
+   "vues": 0,
+   "publie_le": "2026-12-01",
+   "appariement": 1.0,
+   "auteur": "",
+   "miniature_texte": "Choisis ton camp",
+   "propose": {
+    "titre": "Babylone ou Jérusalem ? Où est ton cœur aujourd’hui ?",
+    "description": "Tu as été appelé à appartenir à Jésus-Christ, mais ton cœur est encore attiré par les systèmes de ce monde. Découvre comment l’appel à la sainteté te distingue des démons et des idoles de Babylone. La nouvelle Jérusalem t’attend, mais elle ne vient qu’à ceux qui suivent le chemin de Dieu."
+   },
+   "publie": {
+    "titre": "Babylone ou Jérusalem ? Où est ton cœur aujourd’hui ?",
+    "description": "Tu as été appelé à appartenir à Jésus-Christ, mais ton cœur est encore attiré par les systèmes de ce monde. Découvre comment l’appel à la sainteté te distingue des démons et des idoles de Babylone. La nouvelle Jérusalem t’attend, mais elle ne vient qu’à ceux qui suivent le chemin de Dieu."
+   },
+   "titre_modifie": false,
+   "description_modifiee": false
+  },
+  {
+   "video": "cpj2026-day2",
+   "chapitre": 8,
+   "youtube_id": "uMr3QvcCva8",
+   "vues": 0,
+   "publie_le": "2026-12-01",
+   "appariement": 1.0,
+   "auteur": "",
+   "miniature_texte": "Appels uniques Sainteté",
+   "propose": {
+    "titre": "Apôtre ou saint ? Ton appel unique dans l'Église",
+    "description": "Tu crois que la sainteté concerne tous, mais savais-tu qu’elle inclut aussi des vocations comme celle d’apôtre ? Comment Paul a-t-il été choisi pour une mission distincte tout en restant dans l’appel général ? Comprends ta place dans le plan de Dieu."
+   },
+   "publie": {
+    "titre": "Apôtre ou saint ? Ton appel unique dans l'Église",
+    "description": "Tu crois que la sainteté concerne tous, mais savais-tu qu’elle inclut aussi des vocations comme celle d’apôtre ? Comment Paul a-t-il été choisi pour une mission distincte tout en restant dans l’appel général ? Comprends ta place dans le plan de Dieu."
+   },
+   "titre_modifie": false,
+   "description_modifiee": false
+  },
+  {
+   "video": "cpj2026-day2",
+   "chapitre": 9,
+   "youtube_id": "tS0XUNrZxBY",
+   "vues": 0,
+   "publie_le": "2026-12-01",
+   "appariement": 1.0,
+   "auteur": "",
+   "miniature_texte": "Dépôt à préserver",
+   "propose": {
+    "titre": "Apôtre ou croyant ? Découvre ta mission précise",
+    "description": "Tu as entendu parler d'un appel à servir Dieu, mais sais-tu qu'il existe des missions distinctes ? L'orateur explique la différence entre le service général des croyants et la responsabilité spécifique des apôtres, illustrée par l'exhortation de Paul à Timothée : 'Garde ce dépôt'. Une question cruciale pour ceux qui se sentent appelés à une tâche particulière."
+   },
+   "publie": {
+    "titre": "Apôtre ou croyant ? Découvre ta mission précise",
+    "description": "Tu as entendu parler d'un appel à servir Dieu, mais sais-tu qu'il existe des missions distinctes ? Le Pst Théodore Andoseh explique la différence entre le service général des croyants et la responsabilité spécifique des apôtres, illustrée par l'exhortation de Paul à Timothée : 'Garde ce dépôt'. Une question cruciale pour ceux qui se sentent appelés à une tâche particulière."
+   },
+   "titre_modifie": false,
+   "description_modifiee": false
+  },
+  {
+   "video": "cpj2026-day2",
    "chapitre": 10,
    "youtube_id": "gC5D30jrFAo",
-   "vues": 2,
+   "vues": 21,
    "publie_le": "2026-11-26",
    "appariement": 1.0,
    "auteur": "",
    "miniature_texte": "Vivre différemment",
    "propose": {
-    "titre": "Mariage et travail : l'évangile te les interdit-il ?",
+    "titre": "Suit l'exemple des premiers Chretiens : embrasse la vie attachée au fait d'etre Chretien",
     "description": "Un apôtre n'a-t-il pas le droit de se marier ou de trouver un travail ? Examine ces questions à la lumière de l'exemple de Pierre, un apôtre accompagné d'une épouse. Tu entendras aussi parler de la vie que l'apôtre a embrassée et de sa souffrance, qu'il évoque en s'adressant à Timothée."
    },
    "publie": {
     "titre": "Suit l'exemple des premiers Chretiens : embrasse la vie attachée au fait d'etre Chretien",
     "description": "Un Chrétien doit-il se limiter à se marier ou à trouver un travail ? Examine ces questions à la lumière de l'exemple de Pierre, un apôtre accompagné d'une épouse. Tu entendras aussi parler de la vie que l'apôtre Paul a embrassée et de sa souffrance, qu'il évoque en s'adressant à Timothée."
    },
-   "titre_modifie": true,
+   "titre_modifie": false,
    "description_modifiee": true
+  },
+  {
+   "video": "cpj2026-day2",
+   "chapitre": 11,
+   "youtube_id": "ws8aNoBmHjM",
+   "vues": 0,
+   "publie_le": "2026-12-01",
+   "appariement": 1.0,
+   "auteur": "",
+   "miniature_texte": "Séparation et fidélité",
+   "propose": {
+    "titre": "Pourquoi refuser les dons quand on est apôtre ?",
+    "description": "Tu veux prouver ta fidélité à ton appel ? Un apôtre explique pourquoi il a refusé les offrandes pour éviter toute comparaison. Découvre comment Dieu adapte ses ressources à chaque mission, même si cela dérange."
+   },
+   "publie": {
+    "titre": "Pourquoi refuser les dons quand on est apôtre ?",
+    "description": "Tu veux prouver ta fidélité à ton appel ? Un apôtre explique pourquoi il a refusé les offrandes pour éviter toute comparaison. Découvre comment Dieu adapte ses ressources à chaque mission, même si cela dérange."
+   },
+   "titre_modifie": false,
+   "description_modifiee": false
+  },
+  {
+   "video": "cpj2026-day2",
+   "chapitre": 12,
+   "youtube_id": "6r4k-TEUvkY",
+   "vues": 0,
+   "publie_le": "2026-12-01",
+   "appariement": 1.0,
+   "auteur": "",
+   "miniature_texte": "Appel distinctif exige",
+   "propose": {
+    "titre": "Faux sacrifice ou vraie consécration apostolique ?",
+    "description": "Des missionnaires refusent de visiter leur famille, d’autres affichent un appel sans en comprendre le prix. Comment distinguer une vraie consécration d’un faux sacrifice ? L’orateur dénonce les dérives et rappelle que l’appel apostolique exige une rupture claire avec les attentes humaines. Frère Zach en est l’exemple : sa fidélité au « fraisac » (mode de vie simple) n’est pas un caprice, mais une réponse à un appel distinctif. Découvre pourquoi Dieu sépare Ses serviteurs des chemins ordinaires."
+   },
+   "publie": {
+    "titre": "Faux sacrifice ou vraie consécration apostolique ?",
+    "description": "Des missionnaires refusent de visiter leur famille, d’autres affichent un appel sans en comprendre le prix. Comment distinguer une vraie consécration d’un faux sacrifice ? L’orateur dénonce les dérives et rappelle que l’appel apostolique exige une rupture claire avec les attentes humaines. Frère Zach en est l’exemple : sa fidélité à un mode de vie simple n’est pas un caprice, mais une réponse à un appel distinctif. Découvre pourquoi Dieu sépare Ses serviteurs des chemins ordinaires."
+   },
+   "titre_modifie": false,
+   "description_modifiee": false
+  },
+  {
+   "video": "jour-3-croisade-de-priere-et-de-jeune-2026",
+   "chapitre": 1,
+   "youtube_id": "-VTkB1SyM4o",
+   "vues": 37,
+   "publie_le": "2026-12-01",
+   "appariement": 1.0,
+   "auteur": "local_puis_claude",
+   "miniature_texte": "Cœur meurtrier",
+   "propose": {
+    "titre": "Tu pries pour tes ennemis mais tu les maudis ? Voici la vérité cachée",
+    "description": "Tu dis aimer Jésus mais tu maudis ceux qui te blessent ? Derrière ces prières, Dieu voit un cœur meurtrier. L'exemple de Caïn et celui de Balaam révèlent une même trahison : utiliser la foi pour nuire. Découvre pourquoi la vengeance, même déguisée en prière, est une pratique de sorcellerie aux yeux du Seigneur – et comment briser ce cycle pour vivre vraiment comme un enfant de Dieu."
+   },
+   "publie": {
+    "titre": "Tu pries pour tes ennemis mais tu les maudis ? Voici la vérité cachée",
+    "description": "Tu dis aimer Jésus mais tu maudis ceux qui te blessent ? Derrière ces prières, Dieu voit un cœur meurtrier. L'exemple de Caïn et celui de Balaam révèlent une même trahison : utiliser la foi pour nuire. Découvre pourquoi la vengeance, même déguisée en prière, est une pratique de sorcellerie aux yeux du Seigneur – et comment briser ce cycle pour vivre vraiment comme un enfant de Dieu."
+   },
+   "titre_modifie": false,
+   "description_modifiee": false
+  },
+  {
+   "video": "jour-3-croisade-de-priere-et-de-jeune-2026",
+   "chapitre": 2,
+   "youtube_id": "eApXnB01zIo",
+   "vues": 84,
+   "publie_le": "2026-11-27",
+   "appariement": 1.0,
+   "auteur": "local_puis_claude",
+   "miniature_texte": "Bonté contre haine",
+   "propose": {
+    "titre": "Tes ennemis te haïssent ? Fais-leur du bien comme Jésus",
+    "description": "Haïr ton frère te rend coupable de meurtre aux yeux de Dieu — et la vie éternelle ne peut pas habiter en toi. Un enseignement clair : prétendre aimer Jésus tout en nourrissant de la haine envers autrui, c’est se mentir. Découvre comment l’obéissance vraie consiste à agir avec bonté envers ceux qui te persécutent, comme Dieu le fait pour tous."
+   },
+   "publie": {
+    "titre": "Tes ennemis te haïssent ? Fais-leur du bien comme Jésus",
+    "description": "Haïr ton frère te rend coupable de meurtre aux yeux de Dieu — et la vie éternelle ne peut pas habiter en toi. Un enseignement clair : prétendre aimer Jésus tout en nourrissant de la haine envers autrui, c’est se mentir. Découvre comment l’obéissance vraie consiste à agir avec bonté envers ceux qui te persécutent, comme Dieu le fait pour tous."
+   },
+   "titre_modifie": false,
+   "description_modifiee": false
+  },
+  {
+   "video": "jour-3-croisade-de-priere-et-de-jeune-2026",
+   "chapitre": 3,
+   "youtube_id": "8NekMxgh9Ww",
+   "vues": 59,
+   "publie_le": "2026-11-30",
+   "appariement": 1.0,
+   "auteur": "local_puis_claude",
+   "miniature_texte": "Faux frère hypocrite",
+   "propose": {
+    "titre": "Tu haïsses un frère ? Regarde ta vraie nature",
+    "description": "Si tu ressens de la haine envers un frère qui t’a blessé, écoute cette révélation : tu pourrais être l’imposteur, pas lui. L’apôtre Paul dénonce ces faux frères dont la vie ne correspond pas à leurs paroles. Et toi, vis-tu vraiment la mission que tu proclames, ou mènes-tu une existence centrée sur toi-même ?"
+   },
+   "publie": {
+    "titre": "Tu haïsses un frère ? Regarde ta vraie nature",
+    "description": "Si tu ressens de la haine envers un frère qui t’a blessé, écoute cette révélation : tu pourrais être l’imposteur, pas lui. L’apôtre Paul dénonce ces faux frères dont la vie ne correspond pas à leurs paroles. Et toi, vis-tu vraiment la mission que tu proclames, ou mènes-tu une existence centrée sur toi-même ?"
+   },
+   "titre_modifie": false,
+   "description_modifiee": false
+  },
+  {
+   "video": "jour-3-croisade-de-priere-et-de-jeune-2026",
+   "chapitre": 4,
+   "youtube_id": "NItxFZYJ6F4",
+   "vues": 68,
+   "publie_le": "2026-11-27",
+   "appariement": 1.0,
+   "auteur": "local_puis_claude",
+   "miniature_texte": "Vivre l'appel",
+   "propose": {
+    "titre": "Missionnaire chrétien : ta vie parle-t-elle de ton nom ?",
+    "description": "Tu dis être missionnaire chrétien, mais est-ce que ta vie en témoigne ? Le frère Théodore Andoseh dénonce ceux qui portent ce titre sans en vivre la réalité : aimer comme Christ et aller vers tous, sans attente ni exclusion. Une question cruciale pour chaque chrétien."
+   },
+   "publie": {
+    "titre": "Missionnaire chrétien : ta vie parle-t-elle de ton nom ?",
+    "description": "Tu dis être missionnaire chrétien, mais est-ce que ta vie en témoigne ? Le frère Théodore Andoseh dénonce ceux qui portent ce titre sans en vivre la réalité : aimer comme Christ et aller vers tous, sans attente ni exclusion. Une question cruciale pour chaque Chrétien."
+   },
+   "titre_modifie": false,
+   "description_modifiee": false
+  },
+  {
+   "video": "jour-3-croisade-de-priere-et-de-jeune-2026",
+   "chapitre": 5,
+   "youtube_id": "QMXOcWMhVII",
+   "vues": 16,
+   "publie_le": "2026-12-02",
+   "appariement": 1.0,
+   "auteur": "local_puis_claude",
+   "miniature_texte": "Félochip exige l'international",
+   "propose": {
+    "titre": "Missionnaire chrétien international : ta vie trahit-elle ton appel ? (1 Timothée 4:16)",
+    "description": "Tu dis être missionnaire, mais ta vie ressemble à celle d’un combattant spirituel isolé ? Le frère Théodore Andoseh révèle ce que ton nom devrait refléter : une communion concrète avec d’autres, incluant les nations. Quand ton budget local ignore les besoins internationaux, ton ministère perd sa crédibilité. Découvre comment Paul a unifié sa vie et son enseignement pour sauver ceux qui l’écoutent."
+   },
+   "publie": {
+    "titre": "Missionnaire chrétien international : ta vie trahit-elle ton appel ? (1 Timothée 4:16)",
+    "description": "Tu dis être missionnaire, mais ta vie ressemble à celle d’un combattant spirituel isolé ? Le frère Théodore Andoseh révèle ce que ton nom devrait refléter : une communion concrète avec d’autres, incluant les nations. Quand ton budget local ignore les besoins internationaux, ton ministère perd sa crédibilité. Découvre comment Paul a unifié sa vie et son enseignement pour sauver ceux qui l’écoutent."
+   },
+   "titre_modifie": false,
+   "description_modifiee": false
+  },
+  {
+   "video": "jour-3-croisade-de-priere-et-de-jeune-2026",
+   "chapitre": 6,
+   "youtube_id": "TgX-I5WkvuA",
+   "vues": 96,
+   "publie_le": "2026-11-28",
+   "appariement": 1.0,
+   "auteur": "local_puis_claude",
+   "miniature_texte": "Vérité ou hypocrisie",
+   "propose": {
+    "titre": "Veiller sur sa vie évite l'hypocrisie : voici comment faire",
+    "description": "Tu veux bâtir les autres sans être un hypocrite ? Commence par confronter les faits de ta vie, même s’ils révèlent une régression apparente. Le frère Théodore Andoseh partage son choix radical de refuser un nouveau cahier de prière pour rendre visible sa restauration, et dénonce ceux qui enregistrent leurs plaintes plutôt que les dons de Dieu. Une exhortation à la vigilance pour éviter la vie double, et à partager honnêtement ses combats pour encourager les frères."
+   },
+   "publie": {
+    "titre": "Veiller sur sa vie évite l'hypocrisie : voici comment faire",
+    "description": "Tu veux bâtir les autres sans être un hypocrite ? Commence par confronter les faits de ta vie, même s’ils révèlent une régression apparente. Le frère Théodore Andoseh partage son choix radical de refuser un nouveau cahier de prière pour rendre visible sa restauration, et dénonce ceux qui enregistrent leurs plaintes plutôt que les dons de Dieu. Une exhortation à la vigilance pour éviter la vie double, et à partager honnêtement ses combats pour encourager les frères."
+   },
+   "titre_modifie": false,
+   "description_modifiee": false
+  },
+  {
+   "video": "jour-3-croisade-de-priere-et-de-jeune-2026",
+   "chapitre": 7,
+   "youtube_id": "eadH1DPOS4g",
+   "vues": 0,
+   "publie_le": "2026-12-01",
+   "appariement": 1.0,
+   "auteur": "local_puis_claude",
+   "miniature_texte": "Piété sans vérité",
+   "propose": {
+    "titre": "2 Timothée 3 : Comment repérer les faux prophètes qui manipulent sous couvert de piété",
+    "description": "Des dirigeants religieux qui contrôlent les femmes, haïssent les hommes de bien et rejettent la vérité. Comment les distinguer des vrais serviteurs de Dieu ? Une analyse urgente pour éviter leur emprise."
+   },
+   "publie": {
+    "titre": "2 Timothée 3 : Comment repérer les faux prophètes qui manipulent sous couvert de piété",
+    "description": "Des dirigeants religieux qui contrôlent les femmes, haïssent les hommes de bien et rejettent la vérité. Comment les distinguer des vrais serviteurs de Dieu ? Une analyse urgente pour éviter leur emprise."
+   },
+   "titre_modifie": false,
+   "description_modifiee": false
+  },
+  {
+   "video": "jour-3-croisade-de-priere-et-de-jeune-2026",
+   "chapitre": 8,
+   "youtube_id": "bUMdIL-1W5o",
+   "vues": 70,
+   "publie_le": "2026-11-27",
+   "appariement": 1.0,
+   "auteur": "local_puis_claude",
+   "miniature_texte": "Humilité contre hypocrisie",
+   "propose": {
+    "titre": "Ta vie est ton meilleur argument pour prouver ton authenticité en Christ",
+    "description": "Tu prétends servir le Seigneur, mais ta vie ne suit pas ? Paul a démontré son authenticité à Timothée en partageant 11 aspects concrets de sa vie. Apprends à distinguer les vrais serviteurs, marqués par la cohérence, des imposteurs qui cachent leurs contradictions. Une invitation à vivre ta foi avec transparence."
+   },
+   "publie": {
+    "titre": "Ta vie est ton meilleur argument pour prouver ton authenticité en Christ",
+    "description": "Tu prétends servir le Seigneur, mais ta vie ne suit pas ? Paul a démontré son authenticité à Timothée en partageant 11 aspects concrets de sa vie. Apprends à distinguer les vrais serviteurs, marqués par la cohérence, des imposteurs qui cachent leurs contradictions. Une invitation à vivre ta foi avec transparence."
+   },
+   "titre_modifie": false,
+   "description_modifiee": false
+  },
+  {
+   "video": "jour-3-croisade-de-priere-et-de-jeune-2026",
+   "chapitre": 9,
+   "youtube_id": "CwhFyq8WvyA",
+   "vues": 0,
+   "publie_le": "2026-12-01",
+   "appariement": 1.0,
+   "auteur": "local_puis_claude",
+   "miniature_texte": "Dévotion détournée",
+   "propose": {
+    "titre": "Faux prophètes : pourquoi ils volent ta dévotion à Dieu ?",
+    "description": "Les faux prophètes et dirigeants religieux ne se contentent pas de détourner ta foi : ils volent ta dévotion pour l’offrir à leurs désirs. Comme Géazie, qui a rejeté la vie de prophète pour des vignes et des servantes, ou ces prêtres qui exploitaient le zèle des femmes en prière. Apprends à reconnaître les signes d’une spiritualité corrompue et protège ton cœur contre ceux qui confondent amour pour Dieu et soumission à leurs passions."
+   },
+   "publie": {
+    "titre": "Faux prophètes : pourquoi ils volent ta dévotion à Dieu ?",
+    "description": "Les faux prophètes et dirigeants religieux ne se contentent pas de détourner ta foi : ils volent ta dévotion pour l’offrir à leurs désirs. Comme Guéhazie, qui a rejeté la vie de prophète pour des vignes et des servantes, ou ces prêtres qui exploitaient le zèle des femmes en prière. Apprends à reconnaître les signes d’une spiritualité corrompue et protège ton cœur contre ceux qui confondent amour pour Dieu et soumission à leurs passions."
+   },
+   "titre_modifie": false,
+   "description_modifiee": false
+  },
+  {
+   "video": "jour-3-croisade-de-priere-et-de-jeune-2026",
+   "chapitre": 10,
+   "youtube_id": "oavQkVCsz68",
+   "vues": 0,
+   "publie_le": "2026-12-01",
+   "appariement": 1.0,
+   "auteur": "local_puis_claude",
+   "miniature_texte": "Appel sans pureté",
+   "propose": {
+    "titre": "Ton appel ne te sauve pas si ta vie le trahit : la vérité sur Moïse",
+    "description": "Moïse a été choisi pour une mission divine, mais sa désobéissance dans sa vie personnelle l'aurait conduit à la mort. Quand Dieu te confie un appel, il exige une cohérence totale entre ta vie et ta mission. La pureté spirituelle ne se limite pas aux apparences : elle commence dans ton cœur et tes pensées. Es-tu vraiment prêt à vivre cette intégrité absolue ?"
+   },
+   "publie": {
+    "titre": "Ton appel ne te sauve pas si ta vie le trahit : la vérité sur Moïse",
+    "description": "Moïse a été choisi pour une mission divine, mais sa désobéissance dans sa vie personnelle l'aurait conduit à la mort. Quand Dieu te confie un appel, il exige une cohérence totale entre ta vie et ta mission. La pureté spirituelle ne se limite pas aux apparences : elle commence dans ton cœur et tes pensées. Es-tu vraiment prêt à vivre cette intégrité absolue ?"
+   },
+   "titre_modifie": false,
+   "description_modifiee": false
   },
   {
    "video": "cpj2026-day1",
    "chapitre": 1,
    "youtube_id": "fsMqJ7WQoNU",
-   "vues": 67,
+   "vues": 225,
    "publie_le": "2026-11-17",
    "appariement": 1.0,
    "auteur": "",
@@ -69,7 +469,7 @@
    "video": "cpj2026-day1",
    "chapitre": 2,
    "youtube_id": "XtJbNkh985s",
-   "vues": 59,
+   "vues": 87,
    "publie_le": "2026-11-17",
    "appariement": 0.92,
    "auteur": "",
@@ -89,7 +489,7 @@
    "video": "cpj2026-day1",
    "chapitre": 3,
    "youtube_id": "VboC9T9n4sQ",
-   "vues": 21,
+   "vues": 33,
    "publie_le": "2026-11-20",
    "appariement": 1.0,
    "auteur": "",
@@ -109,7 +509,7 @@
    "video": "cpj2026-day1",
    "chapitre": 4,
    "youtube_id": "iunVryDSRx0",
-   "vues": 14,
+   "vues": 40,
    "publie_le": "2026-11-20",
    "appariement": 1.0,
    "auteur": "",
@@ -129,7 +529,7 @@
    "video": "cpj2026-day1",
    "chapitre": 5,
    "youtube_id": "Czh_kvNLUnw",
-   "vues": 23,
+   "vues": 33,
    "publie_le": "2026-11-20",
    "appariement": 1.0,
    "auteur": "",
@@ -149,7 +549,7 @@
    "video": "cpj2026-day1",
    "chapitre": 6,
    "youtube_id": "KRXkQvWHJls",
-   "vues": 42,
+   "vues": 66,
    "publie_le": "2026-11-20",
    "appariement": 0.78,
    "auteur": "",
@@ -169,7 +569,7 @@
    "video": "cpj2026-day1",
    "chapitre": 7,
    "youtube_id": "94PTnbHwP-8",
-   "vues": 38,
+   "vues": 74,
    "publie_le": "2026-11-20",
    "appariement": 1.0,
    "auteur": "",
@@ -189,7 +589,7 @@
    "video": "cpj2026-day1",
    "chapitre": 8,
    "youtube_id": "bFDEFgyi89c",
-   "vues": 11,
+   "vues": 50,
    "publie_le": "2026-11-20",
    "appariement": 1.0,
    "auteur": "",
@@ -209,7 +609,7 @@
    "video": "cpj2026-day1",
    "chapitre": 9,
    "youtube_id": "VNg0CmasxtE",
-   "vues": 6,
+   "vues": 200,
    "publie_le": "2026-11-20",
    "appariement": 1.0,
    "auteur": "",
@@ -229,7 +629,7 @@
    "video": "cpj2026-day1",
    "chapitre": 10,
    "youtube_id": "vveXhtaGP6A",
-   "vues": 44,
+   "vues": 93,
    "publie_le": "2026-11-21",
    "appariement": 1.0,
    "auteur": "",
@@ -249,7 +649,7 @@
    "video": "cpj2026-day1",
    "chapitre": 12,
    "youtube_id": "uw2u5JMmU9E",
-   "vues": 53,
+   "vues": 93,
    "publie_le": "2026-11-21",
    "appariement": 1.0,
    "auteur": "",
@@ -269,7 +669,7 @@
    "video": "cpj2026-day1",
    "chapitre": 13,
    "youtube_id": "995iC2U9ffY",
-   "vues": 27,
+   "vues": 64,
    "publie_le": "2026-11-21",
    "appariement": 1.0,
    "auteur": "",
@@ -289,7 +689,7 @@
    "video": "cpj2026-day1",
    "chapitre": 14,
    "youtube_id": "9Iqnx-dGRuI",
-   "vues": 10,
+   "vues": 44,
    "publie_le": "2026-11-21",
    "appariement": 1.0,
    "auteur": "",
@@ -309,7 +709,7 @@
    "video": "cpj2026-day1",
    "chapitre": 15,
    "youtube_id": "j2SlYFThjk0",
-   "vues": 47,
+   "vues": 95,
    "publie_le": "2026-11-21",
    "appariement": 1.0,
    "auteur": "",
@@ -329,7 +729,7 @@
    "video": "cpj2026-day1",
    "chapitre": 16,
    "youtube_id": "Ii20SMGr8Zg",
-   "vues": 43,
+   "vues": 64,
    "publie_le": "2026-11-21",
    "appariement": 1.0,
    "auteur": "",
@@ -349,7 +749,7 @@
    "video": "cpj2026-day1",
    "chapitre": 17,
    "youtube_id": "cn3aSohlW9o",
-   "vues": 6,
+   "vues": 20,
    "publie_le": "2026-11-21",
    "appariement": 1.0,
    "auteur": "",
@@ -369,7 +769,7 @@
    "video": "cpj2026-day1",
    "chapitre": 18,
    "youtube_id": "EhklJMNj05c",
-   "vues": 28,
+   "vues": 52,
    "publie_le": "2026-11-21",
    "appariement": 1.0,
    "auteur": "",
@@ -389,7 +789,7 @@
    "video": "cpj2026-day1",
    "chapitre": 19,
    "youtube_id": "jgZWqz9l-po",
-   "vues": 58,
+   "vues": 83,
    "publie_le": "2026-11-21",
    "appariement": 1.0,
    "auteur": "",
@@ -401,6 +801,86 @@
    "publie": {
     "titre": "Ces prières qui peuvent te tuer !!! Il faut prier selon ta foi",
     "description": "Demander à Dieu ce que les autres ont, ce n'est pas de la foi : c'est souvent de la jalousie ou de la cupidité.\nLa Bible appelle à prier selon la mesure de sa foi. L'exemple de Guéhazi montre qu'il y a des sujets de prière qui détruisent : apprends à connaître la manière dont Dieu traite avec toi."
+   },
+   "titre_modifie": true,
+   "description_modifiee": false
+  },
+  {
+   "video": "jour-4-croisade-de-priere-et-de-jeune-2026",
+   "chapitre": 2,
+   "youtube_id": "FcF2etPDmw8",
+   "vues": 89,
+   "publie_le": "2026-05-20",
+   "appariement": 1.0,
+   "auteur": "",
+   "miniature_texte": "",
+   "propose": {
+    "titre": "",
+    "description": ""
+   },
+   "publie": {
+    "titre": "Viens danser et louer le Seigneur avec nous ce dimanche 24 mai. #bruxelles #Jésus #jeunesse",
+    "description": ""
+   },
+   "titre_modifie": true,
+   "description_modifiee": false
+  },
+  {
+   "video": "jour-4-croisade-de-priere-et-de-jeune-2026",
+   "chapitre": 3,
+   "youtube_id": "TjviY_TrWig",
+   "vues": 1406,
+   "publie_le": "2026-04-09",
+   "appariement": 1.0,
+   "auteur": "",
+   "miniature_texte": "",
+   "propose": {
+    "titre": "",
+    "description": ""
+   },
+   "publie": {
+    "titre": "Longue liste de problèmes ? Viens trouver la solution #motivation #bruxelles #humour #invitation",
+    "description": ""
+   },
+   "titre_modifie": true,
+   "description_modifiee": false
+  },
+  {
+   "video": "jour-4-croisade-de-priere-et-de-jeune-2026",
+   "chapitre": 4,
+   "youtube_id": "mV7Dz6X2nIs",
+   "vues": 288,
+   "publie_le": "2026-04-07",
+   "appariement": 1.0,
+   "auteur": "",
+   "miniature_texte": "",
+   "propose": {
+    "titre": "",
+    "description": ""
+   },
+   "publie": {
+    "titre": "\"Vite réserve ta place\" #jesus #bruxelles #événement #conference",
+    "description": ""
+   },
+   "titre_modifie": true,
+   "description_modifiee": false
+  },
+  {
+   "video": "jour-4-croisade-de-priere-et-de-jeune-2026",
+   "chapitre": 5,
+   "youtube_id": "A0KhFYxBnGY",
+   "vues": 2055,
+   "publie_le": "2026-04-06",
+   "appariement": 1.0,
+   "auteur": "",
+   "miniature_texte": "",
+   "propose": {
+    "titre": "",
+    "description": ""
+   },
+   "publie": {
+    "titre": "Faire face victorieusement aux problèmes de la vie",
+    "description": ""
    },
    "titre_modifie": true,
    "description_modifiee": false

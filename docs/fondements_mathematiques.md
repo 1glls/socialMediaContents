@@ -30,7 +30,7 @@ Les formules sont en LaTeX (`$…$`). Elles s'affichent dans l'aperçu Markdown 
 | Vecteurs de texte     | plongement (embedding), similarité cosinus                | `boundaries.embed_texts`                       | `EMBED_MODEL`                                                                           |
 | Frontières           | creux de similarité, profondeur, sélection gloutonne     | `boundaries.depth_scores`, `pick_boundaries` | `BLOCK_SEC`, `TOPIC_WINDOW_SEC`, `MIN/TARGET/MAX_SECTION_SEC`, `TOPIC_STRICTNESS` |
 | Calage sur les pauses | optimisation d'un petit score local                        | `boundaries.snap_to_pause`                     | `BLOCK_SEC` (rayon)                                                                     |
-| Thèmes, descriptions | modèle de langage autorégressif, softmax, température   | `llm.LLMClient`, `themes.build_prompt`       | `LLM_BACKEND`, `LLM_MAX_CHARS`, modèle                                               |
+| Thèmes, descriptions | modèle de langage autorégressif, softmax, température, décodage contraint | `themes.describe_section`, `agents.roles` (Analyste) | `LLM_BACKEND`, `LLM_MAX_CHARS`, `LLM_MODEL`, `LLM_NUM_CTX`             |
 | Fusion des suites     | seuil sur un cosinus                                       | `themes.assemble_sections`                     | `THEME_SIM_CONTINUE`, `MERGE_CONTINUING`                                              |
 | Repli sans LLM        | centralité autour du centroïde                           | `themes.extractive_describe`                   | —                                                                                        |
 | Découpe vidéo       | quantification H.264 (CRF), images clés                   | `video.cut_project`                            | `CUT_MODE`                                                                              |
@@ -252,13 +252,13 @@ Pour $n$ blocs, $W$ la demi-fenêtre et $d = 1024$ la dimension, le calcul de $s
 
 ### 6.1 Un modèle autorégressif
 
-Qwen2.5 (Qwen Team, 2024) est un transformeur *décodeur seul* d'environ 7,6 milliards de paramètres dans la version utilisée. Comme au §3.1 :
+Le modèle local est `ministral-3:14b` (Mistral AI), un transformeur *décodeur seul* d'environ 14 milliards de paramètres, servi par Ollama ; c'est le même pour les deux pipelines. Sur Colab (GPU), le backend `transformers` utilise Qwen2.5-7B (Qwen Team, 2024), environ 7,6 milliards de paramètres. Dans les deux cas, comme au §3.1 :
 
 $$
 p(y) \;=\; \prod_{t=1}^{T} p\bigl(y_t \mid y_{<t}\bigr),
 $$
 
-où ce qui précède $y_{<t}$ contient **le prompt** (consignes, thèmes précédents, transcription de la section) puis les jetons déjà écrits.
+où ce qui précède $y_{<t}$ contient **le prompt** puis les jetons déjà écrits. Pour l'agent Analyste, le prompt a deux parties : des consignes fixes (message « système », `agents/roles.py`) et la demande propre à la section (thèmes précédents, transcription).
 
 ### 6.2 Température et décodage
 
@@ -272,13 +272,25 @@ $$
 - $T = 1$ : distribution brute du modèle.
 - $T > 1$ : distribution aplatie, texte plus varié (et plus risqué).
 
-Dans le code : le backend `transformers` utilise `do_sample=False` (glouton) ; les backends `openai` et `anthropic` envoient `temperature=0.2`, et le `Modelfile` fixe aussi `temperature 0.2`. On veut un résultat **stable et fidèle**, pas créatif, car la sortie doit être un JSON bien formé.
+Dans le code : l'Analyste et le Correcteur envoient leur température à Ollama (`agents/modeles.yaml` : 0,2 pour l'Analyste, 0 pour le Correcteur) ; le backend `transformers` utilise `do_sample=False` (glouton). On veut un résultat **stable et fidèle**, pas créatif.
+
+**Même à $T = 0$, le résultat n'est pas parfaitement reproductible.** Les calculs en virgule flottante sur CPU ne sont pas exactement associatifs, et le prompt change d'un passage à l'autre : le Correcteur reçoit les mots douteux par lots, et un autre voisinage dans le lot change les logits. Sur le même chapitre, trois passages ont « corrigé » le même mot inconnu en « Rabbi », puis l'ont gardé, puis l'ont remplacé par « Rabba ». D'où les garde-fous du code (§6.5) et la validation manuelle avant le rendu.
+
+### 6.2 bis Décodage contraint par un schéma
+
+Les agents passent à Ollama un **schéma JSON** (`format`). À chaque pas, les jetons qui rendraient la sortie non conforme reçoivent une probabilité nulle, et le softmax est renormalisé sur les jetons permis $A_t$ :
+
+$$
+p'_i \;=\; \frac{e^{z_i/T}\,\mathbb{1}[i \in A_t]}{\sum_{j \in A_t} e^{z_j/T}}.
+$$
+
+La **forme** est donc garantie (clés, types, liste de valeurs permises comme `"corriger"` / `"garder"`), mais pas le **contenu** (longueur d'un titre, mot inventé) : c'est le rôle de la validation par le code (§6.5).
 
 ### 6.3 La fenêtre de contexte
 
-Le modèle ne lit qu'un nombre limité de jetons à la fois. L'attention coûte $O(n^2)$ (§3.2) : doubler le texte multiplie le calcul d'attention par environ 4. Le pipeline plafonne donc l'entrée avec `LLM_MAX_CHARS = 20 000` caractères (le début et la fin sont gardés si la section est plus longue). Le commentaire du `Modelfile` estime cela à **environ 6 000 jetons** (soit 3 à 4 caractères par jeton en français, **règle empirique** qui dépend du tokenizer). À cela s'ajoutent le prompt (quelques centaines de jetons) et la réponse (`max_tokens=700`) : le tout reste sous les **12 288** jetons de contexte configurés (`PARAMETER num_ctx 12288`). Avec les 4 096 par défaut d'Ollama, la section serait tronquée **sans erreur**, d'où ce réglage.
+Le modèle ne lit qu'un nombre limité de jetons à la fois. L'attention coûte $O(n^2)$ (§3.2) : doubler le texte multiplie le calcul d'attention par environ 4. Le pipeline plafonne donc l'entrée avec `LLM_MAX_CHARS = 20 000` caractères (le début et la fin sont gardés si la section est plus longue). Cela fait **environ 6 000 jetons** (soit 3 à 4 caractères par jeton en français, **règle empirique** qui dépend du tokenizer). À cela s'ajoutent les consignes de l'Analyste (quelques centaines de jetons) et la réponse (`max_tokens=900`, `agents/modeles.yaml`) : le tout reste sous les **12 288** jetons de contexte demandés à Ollama (`LLM_NUM_CTX`, passé à l'Analyste par `themes.analyste`). Avec les 4 096 par défaut d'Ollama, la section serait tronquée **sans erreur**, d'où ce réglage.
 
-**Test de bon sens :** si tu augmentes `LLM_MAX_CHARS` à 40 000, il faut passer `num_ctx` à au moins $2\times 6000 + 1000 \approx 13\,000$, donc 16 384 pour rester sur une puissance de 2.
+**Test de bon sens :** si tu augmentes `LLM_MAX_CHARS` à 40 000, il faut passer `LLM_NUM_CTX` à au moins $2\times 6000 + 1000 \approx 13\,000$, donc 16 384 pour rester sur une puissance de 2.
 
 ### 6.4 Quantification : faire tenir 7,6 milliards de nombres en mémoire
 
@@ -290,7 +302,35 @@ $$
 
 auxquels s'ajoutent les facteurs d'échelle (un par petit groupe de poids), les activations et le cache d'attention. Le principe : les poids sont répartis en groupes, chaque groupe est mis à l'échelle, puis chaque poids est remplacé par la valeur la plus proche parmi 16 niveaux choisis pour épouser une loi gaussienne (adaptée à la distribution réelle des poids). On perd un peu de précision en échange d'un facteur 4 de mémoire.
 
-Côté Ollama, le même modèle quantifié occupe **4,7 Go** sur disque (valeur lue par `ollama list` sur cette machine ; format `Q4_K_M`, un peu plus gros que du 4 bits pur à cause de blocs gardés à plus haute précision).
+Côté Ollama, Qwen2.5-7B quantifié occupait **4,7 Go** sur disque (format `Q4_K_M`, un peu plus gros que du 4 bits pur à cause de blocs gardés à plus haute précision). Le modèle actuel, `ministral-3:14b`, occupe **9,1 Go** : même ordre de grandeur que $14\times10^{9} \times \tfrac{4}{8} \approx 7$ Go, plus ces blocs et l'encodeur d'images (le modèle lit aussi les miniatures).
+
+### 6.5 Validation par le code et essais répétés
+
+Chaque réponse d'un agent est vérifiée par le code (`valider_*` dans `agents/roles.py`). Si elle est refusée, les erreurs sont renvoyées au modèle, jusqu'à $k = 3$ essais. Si un essai réussit avec une probabilité $p$, et en supposant les essais indépendants :
+
+$$
+P(\text{réussite en } k \text{ essais}) \;=\; 1 - (1-p)^k .
+$$
+
+Avec $p = 0{,}5$ : 0,875 en trois essais. L'indépendance n'est qu'une approximation, et elle se trompe dans les deux sens : un essai qui reçoit ses erreurs est plutôt *meilleur* que le précédent, mais un défaut systématique (un titre toujours trop long) a tendance à se répéter. Le coût est linéaire : sur JOUR 4, les deux sections essayées n'ont réussi qu'au 3e essai (titres de 70 et 82 caractères refusés), soit environ 5 min par section au lieu de 2.
+
+**Ressemblance d'une correction (Correcteur).** Un remplacement n'est accepté que s'il « sonne » comme le mot transcrit. Les deux mots sont mis en minuscules, sans accents ni espaces, puis comparés par `difflib.SequenceMatcher` (algorithme de Ratcliff et Obershelp) :
+
+$$
+r \;=\; \frac{2M}{|a| + |b|},
+$$
+
+où $M$ est le nombre de caractères des blocs communs trouvés récursivement (le plus long bloc commun, puis de même à gauche et à droite). Seuil : $r \ge 0{,}6$ (`RESSEMBLANCE_MIN`).
+
+| Mot transcrit | Remplacement proposé | $r$ | Décision |
+| --- | --- | --- | --- |
+| crabeau | crapaud | 0,71 | accepté |
+| chameleon | caméléon | 0,94 | accepté |
+| Rabaka | Rabbi | 0,55 | refusé (invention) |
+| nébolas | niveaux | 0,43 | refusé (plausible, pas sûr : gardé et soumis à ta validation) |
+| rainbow | arc-en-ciel | 0,25 | refusé (traduction) |
+
+Le seuil ne suffit pas toujours : « Rabaka » → « Rabba » ($r \approx 0{,}73$, nom biblique donc mot connu) passerait. Un mot inconnu répété deux fois de suite n'est donc jamais envoyé au modèle, et toutes les corrections passent par la validation manuelle.
 
 ---
 

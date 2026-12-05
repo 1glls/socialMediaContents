@@ -7,32 +7,33 @@ export type Sorties = {
 
 export type Fiche = {
   id: string; titre: string; orateur: string; evenement: string; jour: string; source: string; duree_s: number; date: string | null
-  modele_themes: string; chapitres: number; sorties: Sorties; a_reprendre: number[]
+  modele_themes: string; chapitres: number; sorties: Sorties; a_reprendre: number[]; a_valider?: number[]
   alertes: { priorite: number[]; nombre: number }
-  agents: { tokens_claude: number; appels_claude: number; appels_locaux: number; secondes_locales: number
+  agents: { tokens_claude: number; tokens_locaux: number; appels_claude: number; appels_locaux: number; secondes_locales: number
             modeles: string[]; chapitres_ok_local: number; chapitres_ok_claude: number }
   en_cours: boolean
   archive: { elements: number; go: number; dossier: string; date: string; films: number }
 }
 
 export type Totaux = { videos: number; heures: number; chapitres: number; films: number; publies: number
-                       tokens_claude: number; tokens_locaux: number; chapitres_local: number; chapitres_claude: number }
+                       tokens_claude: number; tokens_locaux: number; chapitres_local: number; chapitres_claude: number
+                       tokens_taches: { tache: string; local: number; claude: number }[]; appels: { local?: number; claude?: number } }
 
-export type Etape = { nom: string; libelle: string; etat: 'fait' | 'en_cours' | 'a_venir' | 'echec'
+export type Etape = { nom: string; libelle: string; etat: 'fait' | 'en_cours' | 'a_venir' | 'echec' | 'attente'
                       debut: number | null; fin: number | null; i: number | null; n: number | null
                       detail: string; duree: number | null; fraction: number }
 
 export type Execution = { pipeline: string; debut: number; maj: number; etapes: Etape[]; etape: string; detail: string
                           pourcentage: number; ecoule_s: number; reste_s: number | null
-                          infos: Record<string, unknown>; termine: boolean; erreur: string; actif: boolean }
+                          infos: Record<string, unknown>; termine: boolean; erreur: string; attente?: string; actif: boolean }
 
 export type Commande = { argv: string[]; libelle: string; pipeline: string; pour_chaque_projet?: boolean }
 
-export type Tache = { id: string; titre: string; etat: 'en_attente' | 'en_cours' | 'fini' | 'echec' | 'annule'
+export type Tache = { id: string; titre: string; etat: 'en_attente' | 'en_cours' | 'fini' | 'echec' | 'annule' | 'a_valider'
                       cree: number; debut: number | null; fin: number | null; index: number; commandes: Commande[]
                       sorties: string[]; projet: string | null; message: string; source: string
                       options: Record<string, unknown> | null; estimation: Estimation
-                      executions: Execution[]; pourcentage: number }
+                      executions: Execution[]; pourcentage: number; tentatives?: number }
 
 export type Systeme = {
   memoire: { total_mo: number; disponible_mo: number; utilise_mo: number; swap_total_mo: number; swap_utilise_mo: number }
@@ -58,7 +59,7 @@ export type Module = { id: string; libelle: string; description: string; icone: 
 
 export type Option = { id: string; cible: string; cle: string; groupe: string; libelle: string; aide: string
                        type: 'texte' | 'texte_long' | 'choix' | 'bool' | 'entier' | 'decimal' | 'modele_ollama' | 'chapitres' | 'heure' | 'date'
-                       niveau: 'courant' | 'avance'; choix: string[] | null; defaut: unknown
+                       niveau: 'courant' | 'avance' | 'cache'; choix: string[] | null; defaut: unknown
                        min?: number; max?: number; pas?: number }
 
 export type Estimation = { temps_s: number; disque_go: number; ram_go: number; chapitres_estimes: number
@@ -89,3 +90,20 @@ export type LigneDouteuse = { i: number; debut: number; fin: number; texte: stri
 export type Detail = Fiche & { chapitres_detail: Chapitre[]
                                rapport: { priorite: number[]; chapitres: Record<string, string>; textes: string[] }
                                fichiers: { nom: string; chemin: string; taille: number }[]; progression: Execution | null }
+
+/** Validation manuelle avant le rendu (montage/validation.py). */
+export type ElementValidation = {
+  i: number; origine: 'glossaire' | 'orthographe' | 'correcteur' | 'repete' | 'garde' | 'sans_reponse' | 'main'
+  decision: null | 'accepte' | 'refuse' | 'manuel'; mot: string; propose: string | null; ponctuation: [string, string]
+  gauche: string; droite: string; debut: number | null; fin: number | null; passage: [number, number] | null
+  note: string; note_glossaire: string
+}
+export type ChapitreValidation = {
+  id: number; valide: boolean; theme: string; short_title: string; description: string; methode: string
+  debut: number; fin: number; horaire: string; titre_max: number; correction_faite: boolean; elements: ElementValidation[]
+  demande: boolean
+  brouillon: (Record<string, unknown> & { maj: number }) | null
+}
+export type PageValidation = { video: string; titre: string; chapitres: ChapitreValidation[]; demandes: number[]
+                               restants: number[]; a_traiter: number[]; correction_requise: boolean
+                               attente: boolean; en_file: boolean }

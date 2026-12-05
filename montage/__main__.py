@@ -16,6 +16,7 @@ Chaque étape saute ce qui est déjà à jour : une relance après une coupure r
 """
 import argparse
 import shutil
+import sys
 import subprocess
 import time
 
@@ -26,11 +27,12 @@ from decoupage.utils import empecher_veille, reglages_cli
 
 from .config import MontageConfig
 from . import pipeline as P
+from . import validation
 
-ETAPES = ["series", "transcription", "textes", "medias", "apercus", "sous_titres", "animation", "assemblage", "exports",
-          "relecture", "controle"]
+ETAPES = ["transcription", "correction", "validation", "series", "textes", "medias", "apercus", "sous_titres",
+          "animation", "assemblage", "exports", "relecture", "controle"]   # validation : arrêt jusqu'à ta validation
 PUBLICATION = ["synchroniser", "publication"]        # jamais lancées par --tout : --etapes publication (ou cron)
-RENDU = ETAPES[3:]
+RENDU = ETAPES[ETAPES.index("medias"):]
 
 
 def numeros(texte):
@@ -69,7 +71,7 @@ def main():
     ap.add_argument("--reglage", action="append", default=[], metavar="CLE=VALEUR",
                     help="réglage de montage/config.py pour ce traitement (répétable), ex. CRF=22")
     ap.add_argument("--chaine", action="append", default=[], metavar="a.b=VALEUR",
-                    help="réglage de data/montage_chaine.yaml pour ce traitement (répétable), ex. publication.planifier=false")
+                    help="réglage de data/montage_chaine.yaml pour ce traitement (répétable), ex. publication.mode=prive")
     a = ap.parse_args()
 
     tous = ETAPES if a.tout else RENDU
@@ -109,6 +111,11 @@ def main():
                 getattr(P, f"etape_{e}")(ctx)
                 prog.fin_etape()
                 print(f"----- {e} : {(time.time() - t0) / 60:.1f} min", flush=True)
+    except validation.AttenteValidation as err:
+        prog.attente(str(err))
+        print(f"\nEn attente de validation : {err}", flush=True)
+        notifier(f"Montage {cfg.video_id} : à valider", str(err))
+        sys.exit(validation.CODE_ATTENTE)
     except BaseException as err:
         prog.erreur(f"étape {e} : {type(err).__name__} : {str(err)[:300]}")
         notifier(f"Montage {cfg.video_id} : échec", f"étape {e} : {str(err)[:200]}", urgent=True)
